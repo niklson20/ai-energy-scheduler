@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Tajni ključevi (npr. ENTSO-E API token)
+.env
+
+# NiceGUI lokalno skladište
+.nicegui/
+
+# IDE i sistem
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

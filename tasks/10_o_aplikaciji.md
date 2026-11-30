@@ -1,0 +1,84 @@
+# Faza 10 — O aplikaciji
+
+**Referentna slika:** `docs/UI_slike/o_aplikaciji.jpeg`
+**Ruta:** `/o-aplikaciji`
+**Izvor zahteva:** slika (strogo, `tasks/00_plan.md` §1.9), projektni zadatak §1 i „Napomena — Integracije“.
+
+Stranica je statična. Sadržaj je **samo** ono što je na slici. Ne dodaju se sekcije poput „Naivni vs. Greedy“ ili „Arhitektura sistema“.
+
+---
+
+## Raspored (odozgo nadole)
+
+```
+Zaglavlje: „O aplikaciji“ + podnaslov
+Cilj projekta (tekst + 4 oznake)       │ Ilustracija data centra
+Kako funkcioniše? — 3 koraka sa strelicama (cela širina)
+Moguće integracije                     │ Tehnologije (3 pločice)
+```
+
+---
+
+## Sekcije
+
+### 10.1. Zaglavlje
+
+- Naslov: **„O aplikaciji“**.
+- Podnaslov: „Energetski svesno raspoređivanje AI poslova“.
+- Desno nema ničega.
+
+### 10.2. Cilj projekta
+
+- Kartica sa ikonom `track_changes` (meta, plava) i naslovom „Cilj projekta“.
+- Tekst (≈ 16 px): „Aplikacija efikasno raspoređuje odložive AI poslove u mikromreži data centra, uz uvažavanje solarne proizvodnje, cene električne energije, rokova poslova i ograničenja snage mreže.“
+- Ispod su četiri oznake jednake širine u jednom redu, svaka sa svetlom obojenom pozadinom, ikonom levo i tekstom u dva reda:
+
+  | Tekst | Ikona | Pozadina / boja ikone |
+  |---|---|---|
+  | Solarna proizvodnja | `wb_sunny` | `--solar-soft` / `--solar` |
+  | Cena električne energije | `bolt` | `--grid-soft` / `--grid` |
+  | Rokovi poslova | `calendar_month` | `--optimized-soft` / `--optimized` |
+  | Ograničenja snage mreže | `cell_tower` / `electrical_services` | `--primary-soft` / `--primary` |
+
+### 10.3. Ilustracija
+
+- Kartica desno od „Cilja projekta“, iste visine, sa ilustracijom `app/assets/images/o_aplikaciji_data_centar.png` preko cele kartice (zaobljeni uglovi 13 px).
+
+### 10.4. Kako funkcioniše?
+
+- Kartica preko cele širine, sa ikonom `account_tree` i naslovom „Kako funkcioniše?“.
+- Tri pločice jednake širine u jednom redu, između njih siva strelica `arrow_forward`. Svaka pločica ima svetlu pozadinu, veliku ikonu levo, podebljan naslov i opis:
+
+  | # | Naslov | Opis | Ikona | Pozadina / boja |
+  |---|---|---|---|---|
+  | 1 | 1. Analiza resursa | Solarna proizvodnja i cena energije | `database` | `--primary-soft` / `--primary` |
+  | 2 | 2. Greedy optimizacija | Raspored poslova prema rokovima i ograničenjima | `psychology` | `--optimized-soft` / `--optimized` |
+  | 3 | 3. Pregled rezultata | Poređenje troška, emisija i solarne energije | `bar_chart` | `--secondary-soft` / `--secondary` |
+
+### 10.5. Moguće integracije
+
+- Kartica sa ikonom `extension` i naslovom „Moguće integracije“.
+- Tri stavke sa zelenom ikonom `check_circle`:
+  - „Sistemi za upravljanje mikromrežom (GMS)“;
+  - „Baterijska skladišta energije (BESS)“;
+  - „Klaster menadžment sistemi (Slurm, Kubernetes)“.
+- Bez teksta koji sugeriše da su integracije aktivne (UI specifikacija §16).
+
+### 10.6. Tehnologije
+
+- Kartica sa ikonom `layers` i naslovom „Tehnologije“.
+- Tri pločice jednake širine sa svetlom pozadinom, logotipom levo i podebljanim nazivom:
+  - Python — `--primary-soft`, logo `app/assets/images/logo_python.svg`;
+  - NiceGUI — `--optimized-soft`, logo `app/assets/images/logo_nicegui.svg`;
+  - Tailwind CSS — `--secondary-soft`, logo `app/assets/images/logo_tailwind.svg`.
+- Logotipi se **ne generišu**, već se preuzimaju zvanični SVG fajlovi (vidi `ilustracije_promptovi.md`).
+
+---
+
+## Kontrolna lista za vizuelnu proveru (screenshot vs. `o_aplikaciji.jpeg`)
+
+- [ ] Raspored 2 + 1 + 2 kartice kao na slici.
+- [ ] Svi tekstovi doslovno kao u ovom fajlu.
+- [ ] Četiri oznake u „Cilju projekta“ i tri koraka sa strelicama u „Kako funkcioniše?“.
+- [ ] Ilustracija data centra i logotipi tehnologija na svojim mestima.
+- [ ] Nema dodatnih sekcija.

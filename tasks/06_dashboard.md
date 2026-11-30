@@ -1,0 +1,129 @@
+# Faza 06 — Dashboard
+
+**Referentna slika:** `docs/UI_slike/dashboard.png`
+**Ruta:** `/`
+**Izvor zahteva:** slika, UI specifikacija §5.2, §7–16, §18, `tasks/00_plan.md` §1.9 (boje, format, nazivi).
+
+Stranica mora izgledati kao na slici. Razlike su dozvoljene samo tamo gde ih propisuje `00_plan.md` §1.9 i ovaj fajl.
+
+---
+
+## Raspored (odozgo nadole)
+
+```
+┌ Zaglavlje ───────────────────────────────────────────────────────────────┐
+│ Naslov + podnaslov                                  [status] [zupčanik]  │
+├ Red parametara: 5 zasebnih kartica u jednom redu ───────────────────────┤
+│ Period │ Maks. snaga iz mreže │ Instalisana solarna snaga │ Scenario │ ▶ │
+├ 5 KPI kartica ───────────────────────────────────────────────────────────┤
+├ Energetski bilans                 │ Cena električne energije             ┤
+├ Raspored AI poslova (Gantt)       │ Poređenje algoritama                 ┤
+├ What-if analiza   │ Zaključak               │ Moguće integracije         ┤
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Sekcije
+
+### 6.1. Zaglavlje
+
+- Naslov: **„Energetski svesno raspoređivanje AI poslova“**.
+- Podnaslov: „Optimizacija rasporeda za niže troškove, manju emisiju i efikasnije korišćenje solarne energije“.
+- Desno: badge statusa (`00_plan.md` §1.9, tekst iz UI specifikacije §7) i kvadratno dugme sa ikonom zupčanika (`settings`), belo sa ivicom, koje vodi na `/podesavanja`.
+
+### 6.2. Red parametara
+
+Pet **zasebnih** belih kartica iste visine u jednom redu. Svaka ima ikonu i labelu gore, a kontrolu ispod:
+
+| # | Ikona | Labela | Kontrola |
+|---|---|---|---|
+| 1 | `calendar_month` | Period simulacije | izbor opsega datuma (prikaz „24.06.2025 – 25.06.2025“ sa ikonom kalendara levo i strelicom desno); dozvoljeni samo datumi iz dostupnih podataka |
+| 2 | `bolt` | Maks. snaga iz mreže | numeričko polje sa sufiksom „kW“ u sivom delu desno |
+| 3 | `solar_power` | Instalisana solarna snaga | numeričko polje sa sufiksom „MW“ |
+| 4 | `science` | Scenario | padajuća lista sa tri scenarija (`00_plan.md` §1.6); izbor postavlja predloženi period |
+| 5 | — | — | kartica sa svetloplavom pozadinom (`--primary-soft`) i velikim primarnim dugmetom „▶ Pokreni simulaciju“ preko cele kartice |
+
+Dugme tokom simulacije: disabled, spinner i tekst „Simulacija u toku...“ (UI specifikacija §8). Neispravan unos: crvena ivica i kratka poruka ispod polja.
+
+### 6.3. KPI kartice (Greedy raspored, poređenje sa naivnim)
+
+Pet kartica u jednom redu, sa bojama i ikonama iz `05_ui_osnova.md` §5.8. Sadržaj kao na slici:
+
+| Kartica | Vrednost | Red pored vrednosti | Red ispod |
+|---|---|---|---|
+| Ukupan trošak energije | `412,50 €` | strelica + % promene | „(vs. naivni raspored: 507,20 €)“ |
+| Emisija CO₂ | `842,3 kg` | strelica + % | „(vs. naivni: 1.054,7 kg)“ |
+| Iskorišćenost solarne energije | `87,6 %` | strelica + promena u pp | — |
+| Vršna snaga iz mreže | `930 kW` | strelica + % | — |
+| Nezavršeni poslovi | `0` | — | „✓ Svi u rokovima“ (ako je 0) / „N posla van roka“ u `--danger` (ako je > 0) |
+
+Strelica i boja promene dolaze iz `metrics.compare`: zelena ako je promena povoljna, crvena ako je nepovoljna, bez obzira na smer.
+
+### 6.4. Energetski bilans
+
+- Kartica sa ikonom `show_chart` i naslovom „Energetski bilans“. Legenda je u istom redu desno od naslova: tačke + „Solarna proizvodnja“, „Ukupno opterećenje DC“, „Snaga iz mreže“.
+- Serije i boje: solar `#FFB82E`, opterećenje `#2787F5`, mreža `#9147D5`. Linije sa tačkama i blago popunjenom površinom ispod.
+- Osa X: 00:00–23:00, oznake svaka 4 sata. Osa Y: „Snaga (kW)“. Tooltip sa vremenom i sve tri vrednosti.
+
+### 6.5. Cena električne energije
+
+- Ikona `schedule` / `paid`, naslov „Cena električne energije“, bez legende.
+- Linija `#9147D5` sa tačkama, osa Y „Cena (€/kWh)“, osa X ista kao kod bilansa.
+
+### 6.6. Raspored AI poslova (Gantov dijagram)
+
+- Ikona `calendar_month`, naslov „Raspored AI poslova (Gantov dijagram)“.
+- Vremenska osa **gore** (00:00, 04:00, … 20:00), vertikalne linije mreže.
+- Levo nazivi poslova, desno trake u boji tipa posla (`00_plan.md` §1.9), sa tekstom „HH:MM – HH:MM“ unutar trake.
+- Neraspoređen posao: red sa crvenom oznakom i tekstom „Neraspoređen“ umesto trake.
+- Tooltip po UI specifikaciji §12. Pozicije traka isključivo iz `SimulationResult` (Greedy).
+- Ako ima više poslova nego što staje u visinu kartice, kartica ima unutrašnji vertikalni skrol.
+
+### 6.7. Poređenje algoritama
+
+- Ikona `balance`, naslov „Poređenje algoritama“. Legenda gore desno: „Naivni“ `#3485E8`, „Greedy“ `#20B66A`.
+- Četiri grupe: „Trošak (€)“, „CO₂ (kg)“, „Solarna energija (%)“, „Vršna snaga (kW)“, sa vrednošću iznad svakog stubića u srpskom formatu.
+- Metrike imaju različite jedinice. Zato se svaka grupa skalira na svoju najveću vrednost, kao na slici (stubići različitih grupa nisu na istoj skali), a stvarne vrednosti se prikazuju iznad stubića i u tooltip-u.
+
+### 6.8. What-if analiza — Promena parametara
+
+- Ikona sijalice (`lightbulb`, `--solar`), naslov „What-if analiza – Promena parametara“.
+- Dva reda: labela levo, slider u sredini, numeričko polje sa jedinicom desno:
+  - „Instalisana solarna snaga“ (MW);
+  - „Maks. snaga iz mreže“ (kW).
+- Slider i polje su međusobno sinhronizovani. Vrednosti se čuvaju u `state.whatif`.
+- Dugme (outline, sa ikonom `refresh`): „Ponovo pokreni simulaciju“. Pokreće stvarnu simulaciju sa trenutnim parametrima i what-if vrednostima. Prethodni rezultati ostaju dok nova simulacija nije završena.
+- Dugme „Vrati početne vrednosti“ se **ne** dodaje, jer ga nema na slici (`00_plan.md` §1.9).
+
+### 6.9. Zaključak
+
+- Kartica sa svetlozelenom pozadinom `--optimized-soft`, zelena ikona `check_circle` i naslov „Zaključak“.
+- Tekst iz `conclusions.conclusion(result)` (faza 04), 13–15 px.
+- Desno ilustracija `app/assets/images/zakljucak_kartica.png` (vetrenjače i solarni paneli na zelenom brežuljku), poravnata dole desno.
+
+### 6.10. Moguće integracije
+
+- Kartica sa svetloljubičastom pozadinom `--grid-soft`, ikona `extension` u `--primary` i naslov „Moguće integracije“.
+- Tri stavke sa zelenom ikonom `check_circle`:
+  - „Sistemi za upravljanje mikromrežom (GMS)“;
+  - „Baterijska skladišta (BESS)“;
+  - „Klasterski menadžment (Slurm, Kubernetes)“.
+- Naslov „Moguće“ jasno označava da nisu implementirane (UI specifikacija §16). Ne dodavati tekst koji sugeriše da su aktivne.
+
+### 6.11. Stanja (UI specifikacija §18)
+
+- Pre prve simulacije: zaglavlje, red parametara i kartica „Moguće integracije“ su vidljivi. Na mestu KPI kartica i grafikona je `empty_state()`. Ne prikazuju se izmišljene vrednosti.
+- Greška: badge „Greška simulacije“ i jasna poruka (npr. `ui.notify` tipa `negative`), prethodni rezultati ostaju, bez traceback-a.
+
+---
+
+## Kontrolna lista za vizuelnu proveru (screenshot vs. `dashboard.png`)
+
+- [ ] Redosled i raspored sekcija kao na slici (5 + 5 + 2 + 2 + 3 kolone).
+- [ ] Svi naslovi i tekstovi kao na slici, uz ujednačene nazive iz `00_plan.md` §1.9.
+- [ ] Ikone na istim mestima.
+- [ ] Boje po UI specifikaciji; KPI kartice sa obojenim pozadinama kao na slici.
+- [ ] Gantt sa vremenskom osom gore i tekstom vremena unutar traka.
+- [ ] Ilustracija u kartici Zaključak na mestu kao na slici.
+- [ ] Svi brojevi u srpskom formatu i iz stvarne simulacije.

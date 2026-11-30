@@ -1,0 +1,226 @@
+# Plan izrade — Energetski svesno raspoređivanje AI poslova
+
+| Naziv | Vrednost |
+|---|---|
+| Repozitorijum / projekat | `ai-energy-scheduler` (naziv repozitorijuma i naslov u `README.md`) |
+| Vidljivost | **javni** GitHub repozitorijum, koristi se kao portfolio; u repozitorijum ne ulaze lični podaci, tajni ključevi ni podaci čija licenca ne dozvoljava objavljivanje |
+| Jezik dokumentacije | srpski (latinica), uključujući `README.md` |
+| Naziv aplikacije u UI-ju | AI Energy Scheduler |
+| Naslov projekta | Energetski svesno raspoređivanje AI poslova |
+
+Ovaj dokument je pregled plana. Svaka faza ima svoj fajl u `tasks/` sa zadacima i kriterijumima prihvatanja, tako da se može predati AI coding agentu kao zasebna celina.
+
+**Izvori zahteva** (svi u `docs/`):
+
+- `projektni_zadatak_rasporedjivanje_AI_poslova.md` — šta sistem mora da radi.
+- `izvori_podataka_za_projekat.md` — odakle se uzimaju ulazni podaci.
+- `UI_slike/` — **obavezan izgled** svake stranice:
+  - `dashboard.png` — Dashboard
+  - `podesavanja.jpeg` — Podešavanja
+  - `rezultati_simulacije.jpeg` — Rezultati
+  - `izvestaj_simulacije.jpeg` — Izveštaj
+  - `o_aplikaciji.jpeg` — O aplikaciji
+- `AI_Energy_Scheduler_UI_Specifikacija.md` — ponašanje, stanja, boje, tipografija, dimenzije i pravila jednostavnosti UI-ja.
+
+### Pravilo prioriteta
+
+Kada se izvori razlikuju, važi sledeći redosled:
+
+1. **Projektni zadatak:** šta sistem radi. Ništa što zadatak ne definiše se ne implementira, čak i ako postoji na slici.
+2. **Odluke u ovom planu** (§1).
+3. **Slike u `docs/UI_slike/`:** raspored, sekcije, tekstovi, ikone i elementi na stranici.
+4. **UI specifikacija:** boje, tipografija, dimenzije, stanja i ponašanje kontrola, kao i sve što slike ne pokazuju.
+
+Sve što nije definisano u dokumentima ili u odlukama ispod se **ne izmišlja**, već se upisuje u sekciju „Otvorena pitanja“ i dogovara.
+
+---
+
+## 1. Usvojene odluke
+
+Odluke donete u dogovoru sa autorom projekta. Agenti ih ne menjaju.
+
+### 1.1. Tehnologija
+
+| Stavka | Odluka | Izvor |
+|---|---|---|
+| Jezik | Python 3.x | UI specifikacija §2.1 |
+| UI | NiceGUI, Tailwind klase, jedan `theme.css` | UI specifikacija §2.1 |
+| Grafikoni | ECharts kroz NiceGUI (`ui.echart`) — jedna biblioteka | UI specifikacija §2.1, §20 |
+| Ikone | Material ikone koje NiceGUI već podržava | UI specifikacija §2.1 |
+| Ilustracije | PNG fajlovi koje autor dostavlja prema `tasks/ilustracije_promptovi.md` | dogovor sa autorom |
+| Platforma | samo desktop (ciljno 1536 × 1024 px), srpski latinica | UI specifikacija §1, §5 |
+
+### 1.2. Domenski model i pravila
+
+| Pravilo | Odluka |
+|---|---|
+| Vremenski korak | 1 sat (svi izvori i UI rade sa satnim podacima). |
+| Trajanje perioda | jedan ili više dana (projektni zadatak §2), bira se kao opseg datuma od–do. |
+| Skala sistema | nivo iz Dashboard slike: osnovna potrošnja reda ~400–600 kW, poslovi reda ~50–400 kW, PV reda ~1 MW, limit mreže reda ~1000 kW. Tačne vrednosti se utvrđuju u fazi 01. |
+| Višak solarne energije | **gubi se** (nema baterije ni izvoza; ne smanjuje trošak). |
+| Prekid posla | posao se **ne prekida**; izvršava se u jednom neprekidnom bloku. Prekidivi poslovi su u zadatku navedeni samo kao proširenje. |
+| Vremenski prozor posla | početak `s` mora zadovoljiti `s ≥ najranije pokretanje` i `s + trajanje ≤ rok`. |
+| Tip posla | Trening modela, Batch obrada ili Evaluacija (UI specifikacija §12). |
+| Podaci | **realni podaci** iz izvora navedenih u `izvori_podataka_za_projekat.md` gde god su dostupni. Osnovna potrošnja data centra i AI poslovi su sopstveni simulacioni model, kako preporučuje isti dokument. |
+
+### 1.3. Energetski bilans (za svaki sat `t`)
+
+```
+opterećenje(t)       = osnovna(t) + Σ snaga poslova koji rade u satu t
+solar_iskorišćen(t)  = min(PV(t), opterećenje(t))
+iz_mreže(t)          = max(0, opterećenje(t) − PV(t))
+trošak(t)            = iz_mreže(t) [kWh] × cena(t) [€/kWh]
+CO₂(t)               = iz_mreže(t) [kWh] × faktor(t) [g/kWh]
+PV(t)                = profil_po_kWp(t) × instalisana_snaga [kWp]
+```
+
+### 1.4. Pokazatelji (projektni zadatak §2, „Očekivani rezultati“)
+
+| Pokazatelj | Formula | Bolje je |
+|---|---|---|
+| Ukupan trošak energije | Σ trošak(t) [€] | manje |
+| Iskorišćenost solarne energije | Σ solar_iskorišćen(t) / Σ PV(t) × 100 [%] (ako je Σ PV = 0, prikazati „—“) | više |
+| Emisija CO₂ | Σ CO₂(t) / 1000 [kg] | manje |
+| Vršna snaga iz mreže | max iz_mreže(t) [kW] | manje |
+| Nezavršeni poslovi | broj poslova bez dodeljenog termina u roku | manje |
+
+Promena iskorišćenosti solara između dva rasporeda se izražava u **procentnim poenima (pp)**. Ostale promene se izražavaju u %.
+
+### 1.5. Algoritmi
+
+**Naivni raspored:** svaki posao počinje u svom najranijem vremenu pokretanja. Limit mreže se **ignoriše**. Ako se limit probije, to se vidi u vršnoj snazi, a posao se ne broji kao nezavršen.
+
+**Greedy raspored** (projektni zadatak §2, „Način obrade“):
+
+1. Poslovi se sortiraju **po roku rastuće (EDF)**. Kod istog roka ide prvo posao sa većom energijom (snaga × trajanje), a zatim po ID-u, radi determinizma.
+2. Za svaki posao razmatraju se svi dozvoljeni počeci u okviru njegovog prozora.
+3. Početak je **izvodljiv** ako ni u jednom satu izvršavanja `iz_mreže(t)` (uz već raspoređene poslove) ne prelazi maksimalnu snagu iz mreže.
+4. Za svaki izvodljiv početak računa se **dodatni trošak**: Σ [iz_mreže_novo(t) − iz_mreže_staro(t)] × cena(t).
+5. Bira se početak sa najmanjim dodatnim troškom. Kod jednakog troška bira se **raniji početak**.
+6. Ako nema izvodljivog početka, posao je **nezavršen** (neraspoređen).
+7. Izabrani termin se upisuje i opterećenje se ažurira pre obrade sledećeg posla.
+
+Oba algoritma se uvek izvršavaju nad istim ulaznim podacima i istim periodom (UI specifikacija §13).
+
+### 1.6. Scenariji (projektni zadatak §2)
+
+Nazivi i opisi su sa slike Podešavanja.
+
+| id | Naziv | Opis | Period | Skup poslova |
+|---|---|---|---|---|
+| `visok_solar` | Dan sa visokim solarnim prinosom | Visoka dostupnost solarne energije, povoljan za optimizaciju troškova. | unapred izabran sunčan dan | osnovni |
+| `nizak_solar` | Dan sa smanjenim solarnim prinosom | Niži solarni prinos zbog oblačnosti, veći oslonac na mrežu. | unapred izabran oblačan dan | osnovni |
+| `mnogo_poslova` | Povećan broj poslova i kratki rokovi | Veće opterećenje i stroži rokovi, test performansi raspoređivanja. | unapred izabran tipičan dan | povećan, sa kratkim rokovima |
+
+Scenario **predlaže** period. Korisnik može ručno promeniti period nakon izbora scenarija.
+
+### 1.7. Šta korisnik može da menja (projektni zadatak §3)
+
+| Zahtev iz zadatka | Kako je pokriveno |
+|---|---|
+| Maksimalna snaga iz mreže | polje na Dashboard-u i Podešavanjima, slider na what-if kartici |
+| Instalisana snaga solarne elektrane | polje na Dashboard-u i Podešavanjima, slider na what-if kartici |
+| Profil solarne proizvodnje | izbor perioda (drugi dan znači drugi realni profil) i instalisana snaga |
+| Cena električne energije | izbor perioda (drugi dan znači druge realne satne cene) |
+| Karakteristike AI poslova | „Lista AI poslova“ na stranici Podešavanja (dodavanje, izmena, brisanje) |
+
+Ne dodaju se opcije koje zadatak ne definiše. Zato je sa slike Podešavanja **izbačena cela sekcija „Ograničenja i opcije“**: prekidač limita mreže, „Korišćenje solarnih podataka iz profila“, „Optimizacija troškova“, „Minimizacija emisije CO₂“ i „Poštovanje prioriteta poslova“.
+
+### 1.8. Stranice aplikacije
+
+| Stranica | Ruta | Referentna slika | Faza |
+|---|---|---|---|
+| Dashboard (početna) | `/` | `dashboard.png` | 06 |
+| Podešavanja | `/podesavanja` | `podesavanja.jpeg` | 07 |
+| Rezultati | `/rezultati` | `rezultati_simulacije.jpeg` | 08 |
+| Izveštaj | `/izvestaj` | `izvestaj_simulacije.jpeg` | 09 |
+| O aplikaciji | `/o-aplikaciji` | `o_aplikaciji.jpeg` | 10 |
+
+### 1.9. Odluke o izgledu (razrešene razlike između slika i specifikacije)
+
+| Tema | Odluka |
+|---|---|
+| Boje | **UI specifikacija §3** važi svuda, i kada slika pokazuje drugu boju. Solarna proizvodnja je uvek žuta `#FFB82E` (na slici Rezultata je zelena). Tipovi poslova: Trening modela `#3485E8`, Batch obrada `#20B66A`, Evaluacija `#9147D5`, neraspoređen `#E55353` (na slikama Podešavanja i Rezultata su trening i obrada zamenjeni). |
+| Format brojeva | **srpski** po UI specifikaciji §19 (`412,50 €`, `1.054,7 kg`, `87,6 %`), iako slike koriste engleski format. |
+| Nazivi | ujednačeni na svim stranicama: „Naivni“ / „Greedy“ (ne „Naive“, „Optimizovani“, „Početni raspored“); „Nezavršeni poslovi“ (ne „Neizvršenih poslova“); „Instalisana solarna snaga“ (ne „Instalirana“); „Poređenje algoritama“ (ne „Poređenje rasporeda“); „Iskorišćenost solarne energije“ (ne „Solarno korišćenje“); statusi tačno kao u UI specifikaciji §7. |
+| Zupčanik u zaglavlju Dashboard-a | vodi na stranicu Podešavanja. Na ostalim stranicama ga nema, kao ni na slikama. |
+| Elementi koji nisu na slici | ne dodaju se, čak i ako ih UI specifikacija pominje (npr. dugme „Vrati početne vrednosti“ na what-if kartici). Izuzetak su stanja iz UI specifikacije §18 (prazan prikaz, spinner, greška), jer ih statična slika ne može prikazati. |
+| Primeri brojeva na slikama | samo ilustracija formata; sve vrednosti dolaze iz simulacije. |
+
+---
+
+## 2. Arhitektura i struktura projekta
+
+```text
+Svesno_rasporedjivanje_AI_poslova/
+├── main.py                      # pokretanje NiceGUI aplikacije
+├── requirements.txt
+├── README.md                    # pokretanje, struktura, izvori podataka
+├── data/
+│   ├── raw/                     # originalni preuzeti fajlovi (PVGIS, cene, CO₂)
+│   ├── processed/               # očišćen satni CSV koji aplikacija čita
+│   ├── jobs/                    # skupovi AI poslova (osnovni, povećani)
+│   └── README.md                # izvor, datum preuzimanja, licenca, transformacije
+├── scripts/                     # jednokratne skripte za preuzimanje i obradu podataka
+├── simulation/                  # poslovna logika, bez ikakvog UI koda
+│   ├── models.py                # Job, SimulationParams, HourlyInputs, ScheduleResult, SimulationResult
+│   ├── data_loader.py           # učitavanje i validacija podataka za period
+│   ├── balance.py               # energetski bilans po satu
+│   ├── metrics.py               # pokazatelji i poređenje
+│   ├── schedulers.py            # naive_schedule, greedy_schedule
+│   ├── scenarios.py             # definicije tri scenarija
+│   ├── conclusions.py           # tekstovi zaključka i detaljne analize iz rezultata
+│   └── runner.py                # run_simulation(params) → SimulationResult (oba algoritma)
+├── app/                         # UI (UI specifikacija §2.2)
+│   ├── layout.py, state.py, formatting.py, report_pdf.py
+│   ├── pages/ (dashboard, settings, results, report, about)
+│   ├── components/ (sidebar, page_header, kpi_card, charts, form_controls)
+│   ├── assets/images/           # ilustracije (tasks/ilustracije_promptovi.md)
+│   ├── assets/fonts/            # font za PDF
+│   └── styles/theme.css
+└── tests/                       # pytest testovi za simulation/
+```
+
+**Ključno pravilo:** UI poziva samo `simulation.runner.run_simulation(...)` i prikazuje rezultat. Proračuni se nikada ne kopiraju u UI (UI specifikacija §2.3, §20).
+
+---
+
+## 3. Faze
+
+| # | Fajl | Sadržaj | Zavisi od |
+|---|---|---|---|
+| 01 | `01_podaci.md` | istraživanje izvora, preuzimanje i priprema realnih podataka, model osnovne potrošnje i AI poslova | — |
+| 02 | `02_model_i_bilans.md` | modeli podataka, učitavanje, energetski bilans, pokazatelji | 01 |
+| 03 | `03_algoritmi.md` | naivni i greedy raspored | 02 |
+| 04 | `04_scenariji_i_runner.md` | tri scenarija, `run_simulation`, tekstovi zaključka, provera bez UI-ja | 03 |
+| 05 | `05_ui_osnova.md` | tema, layout, sidebar, rutiranje, stanje, formatiranje, zajedničke komponente | 04 |
+| 06 | `06_dashboard.md` | Dashboard prema `dashboard.png` | 05 |
+| 07 | `07_podesavanja.md` | Podešavanja prema `podesavanja.jpeg` | 05 |
+| 08 | `08_rezultati.md` | Rezultati prema `rezultati_simulacije.jpeg` | 06 |
+| 09 | `09_izvestaj.md` | Izveštaj i PDF prema `izvestaj_simulacije.jpeg` | 06 |
+| 10 | `10_o_aplikaciji.md` | O aplikaciji prema `o_aplikaciji.jpeg` | 05 |
+| 11 | `11_testiranje_i_predaja.md` | provera kroz tri scenarija, what-if, vizuelna provera prema slikama, README | sve |
+| — | `ilustracije_promptovi.md` | promptovi za AI agente koji prave ilustracije; autor postavlja fajlove u `app/assets/images/` | pre faza 05–10 |
+
+Faze 01–04 se rade bez UI-ja i završavaju se tek kada se rezultati mogu proveriti iz komandne linije. Tek tada počinje UI. Dok ilustracije ne budu dostavljene, UI faze koriste prazan prostor istih dimenzija na njihovom mestu, a ne zamenske slike.
+
+### Kako se proverava izgled (važi za faze 06–10)
+
+1. Aplikacija se pokreće i stranica se otvara u prozoru 1536 × 1024 px (UI specifikacija §5.1), sa pokrenutom simulacijom scenarija „Dan sa visokim solarnim prinosom“.
+2. Pravi se screenshot stranice i poredi sa referentnom slikom, sekciju po sekciju, prema kontrolnoj listi u fajlu faze.
+3. Svako odstupanje mora biti ili ispravljeno, ili navedeno u §1.9 kao usvojena odluka.
+
+---
+
+## 4. Otvorena pitanja
+
+Ova pitanja nisu definisana u dokumentima. Agent ih ne rešava sam, već ih postavlja autoru kada dođe do faze u kojoj su potrebna.
+
+| # | Pitanje | Faza |
+|---|---|---|
+| OP-1 | Tačne vrednosti osnovne potrošnje (profil po satu) na nivou Dashboard skale. | 01 |
+| OP-2 | Broj poslova u osnovnom skupu (dokument o podacima predlaže 20–30) i u povećanom skupu za scenario 3 (dokument pominje 10, 20 ili 50). | 01 |
+| OP-3 | Koji konkretni datumi se koriste za tri scenarija (zavisi od dostupnih podataka; slike prikazuju 2025, ali to je samo primer). | 01 |
+| OP-4 | Kako se AI poslovi definišu kada period traje više dana (ponavljanje dnevnog skupa ili poseban skup za ceo period). | 04 |
+| OP-5 | Ako neki realni izvor nije besplatno dostupan: koja zamena (drugi izvor ili simulacija)? | 01 |
+| OP-6 | Podrazumevane vrednosti limita mreže i instalisane PV snage (slike prikazuju 1000 kW i 1,0 MW). | 04 |

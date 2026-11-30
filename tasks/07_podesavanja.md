@@ -1,0 +1,103 @@
+# Faza 07 — Podešavanja
+
+**Referentna slika:** `docs/UI_slike/podesavanja.jpeg`
+**Ruta:** `/podesavanja`
+**Izvor zahteva:** slika, projektni zadatak §3 (menjanje parametara i karakteristika AI poslova), `tasks/00_plan.md` §1.6, §1.7 i §1.9.
+
+**Izmena u odnosu na sliku:** sekcija **„Ograničenja i opcije“ se ne implementira** (`00_plan.md` §1.7), jer njene opcije nisu definisane projektnim zadatkom, a maksimalna snaga iz mreže već postoji u „Osnovnim parametrima“. Dugme „Pokreni simulaciju“ ostaje ispod liste poslova.
+
+---
+
+## Raspored (odozgo nadole)
+
+```
+Zaglavlje: „Podešavanja“ + podnaslov
+┌ Osnovni parametri ──────────────────────────────────────────────────────┐
+│ Period simulacije  ┆  Maksimalna snaga iz mreže  ┆  Instalisana solarna snaga │
+├ Izbor scenarija ────────────────────────────────────────────────────────┤
+│ (●) kartica 1      │ ( ) kartica 2         │ ( ) kartica 3             │
+├ Lista AI poslova ─────────────────────────────────── [+ Dodaj posao] ──┤
+│ tabela                                                                  │
+└─────────────────────────────────────────────────────────────────────────┘
+                                                   [▶ Pokreni simulaciju]
+```
+
+---
+
+## Sekcije
+
+### 7.1. Zaglavlje
+
+- Naslov: **„Podešavanja“**.
+- Podnaslov: „Definišite ulazne podatke i parametre simulacije“.
+- Desno nema ničega (nema badge-a ni zupčanika, kao na slici).
+
+### 7.2. Osnovni parametri
+
+- Kartica sa ikonom `settings` (plava) i naslovom „Osnovni parametri“.
+- Tri kolone razdvojene tankim vertikalnim linijama (`--border`). U svakoj su ikona i labela gore, a kontrola ispod preko širine kolone:
+
+  | Ikona | Labela | Kontrola |
+  |---|---|---|
+  | `calendar_month` | Period simulacije | izbor opsega datuma, prikaz „24.06.2025 – 25.06.2025“, strelica desno |
+  | `bolt` | Maksimalna snaga iz mreže | numeričko polje + sufiks „kW“ |
+  | `solar_power` | Instalisana solarna snaga | numeričko polje + sufiks „MW“ |
+
+- Iste kontrole i validacija kao na Dashboard-u (`form_controls.py`). Vrednosti se odmah upisuju u `state.params`.
+
+### 7.3. Izbor scenarija
+
+- Kartica sa ikonom `science` i naslovom „Izbor scenarija“.
+- Tri kartice-opcije jednake širine u jednom redu. Svaka ima radio krug levo, ikonu, podebljan naslov i opis u dva reda (tekstovi iz `00_plan.md` §1.6):
+
+  | Scenario | Ikona | Boja ikone |
+  |---|---|---|
+  | Dan sa visokim solarnim prinosom | `wb_sunny` | `--solar` |
+  | Dan sa smanjenim solarnim prinosom | `partly_cloudy_day` / `wb_cloudy` | `--secondary` |
+  | Povećan broj poslova i kratki rokovi | `layers` / `stacks` | `--secondary` |
+
+- Izabrana opcija: zelena ivica `--optimized`, pozadina `--optimized-soft`, popunjen zeleni radio. Neizabrane opcije: pozadina `--bg-surface-muted`, ivica `--border`, prazan radio.
+- Cela kartica je klikabilna. Izbor postavlja predloženi period i skup poslova scenarija. Ako je korisnik ručno menjao poslove, pre zamene se traži potvrda (jednostavan `ui.dialog` sa „Da“ / „Ne“).
+
+### 7.4. Lista AI poslova
+
+- Kartica sa ikonom `layers` i naslovom „Lista AI poslova“. Desno u istom redu je outline dugme „+ Dodaj posao“.
+- Tabela (stil iz UI specifikacije §17: svetlo zaglavlje `--bg-surface-muted`, horizontalne linije, bez vertikalnih):
+
+  | Kolona | Sadržaj |
+  |---|---|
+  | Naziv posla | tekst |
+  | Tip | badge sa ikonom: Trening modela (`psychology`), Batch obrada (`database`), Evaluacija (`bar_chart`); boja teksta i ikone iz `00_plan.md` §1.9, a pozadina je svetla verzija iste boje |
+  | Snaga (kW) | broj |
+  | Trajanje | „4 h“ |
+  | Najranije pokretanje | datum i vreme, „24.06.2025 00:00“ |
+  | Rok | datum i vreme, „24.06.2025 12:00“ |
+  | Akcije | dva mala kvadratna dugmeta: izmena (`edit`, plava ikona na `--primary-soft`) i brisanje (`delete`, crvena ikona na `--danger-bg`) |
+
+- Natpis na badge-u je pun naziv tipa iz UI specifikacije §12 (slika prikazuje „Trening“ i „Obrada“; nazivi se ujednačavaju po `00_plan.md` §1.9).
+- „+ Dodaj posao“ i izmena otvaraju isti jednostavan `ui.dialog` sa poljima: naziv, tip (padajuća lista), snaga (kW), trajanje (h), najranije pokretanje i rok (datum i sat unutar izabranog perioda), plus dugmad „Sačuvaj“ i „Otkaži“. Dijalog nije prikazan na slici, pa koristi standardne NiceGUI kontrole u stilu teme.
+- Validacija iz faze 01 (1.5) sa porukom kod polja. Neispravan posao se ne može sačuvati.
+- Brisanje traži potvrdu.
+- U UI-ju se vreme prikazuje kao datum i vreme. Interno se čuva kao sat od početka perioda (`dolazak_h`, `rok_h`).
+
+### 7.5. Pokreni simulaciju
+
+- Veliko primarno dugme „▶ Pokreni simulaciju“, poravnato desno ispod liste poslova.
+- Tokom izvršavanja: disabled, spinner i tekst „Simulacija u toku...“.
+- Posle uspešne simulacije: prelazak na `/rezultati`. Kod greške: poruka (`ui.notify`, `negative`), korisnik ostaje na stranici.
+
+---
+
+## Kontrolna lista za vizuelnu proveru (screenshot vs. `podesavanja.jpeg`)
+
+- [ ] Zaglavlje, „Osnovni parametri“ (3 kolone sa razdelnicima), „Izbor scenarija“ (3 kartice-opcije), „Lista AI poslova“ (tabela + dugme) izgledaju kao na slici.
+- [ ] Sekcija „Ograničenja i opcije“ ne postoji; dugme „Pokreni simulaciju“ je desno ispod liste.
+- [ ] Izabrani scenario je zeleno istaknut.
+- [ ] Badge-ovi tipova posla i ikone akcija kao na slici, sa bojama iz UI specifikacije.
+- [ ] Datumi i vremena u formatu `dd.mm.gggg HH:MM`.
+
+## Funkcionalni kriterijumi
+
+- [ ] Izmene parametara i poslova utiču na sledeću simulaciju i vide se na Dashboard-u.
+- [ ] Neispravan posao ne može da uđe u simulaciju.
+- [ ] Nema opcija mimo navedenih (`00_plan.md` §1.7).
