@@ -5,6 +5,7 @@
 | Repozitorijum / projekat | `ai-energy-scheduler` (naziv repozitorijuma i naslov u `README.md`) |
 | Vidljivost | **javni** GitHub repozitorijum, koristi se kao portfolio; u repozitorijum ne ulaze lični podaci, tajni ključevi ni podaci čija licenca ne dozvoljava objavljivanje |
 | Jezik dokumentacije | srpski (latinica), uključujući `README.md` |
+| Git commitovi | poruke na **engleskom**, bez oznaka AI autorstva (npr. bez `Co-Authored-By`) |
 | Naziv aplikacije u UI-ju | AI Energy Scheduler |
 | Naslov projekta | Energetski svesno raspoređivanje AI poslova |
 
