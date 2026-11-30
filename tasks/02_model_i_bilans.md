@@ -30,6 +30,21 @@ Jednostavne `dataclass` strukture, bez frameworka:
 - `load_jobs(path) -> list[Job]` sa validacijom iz faze 01 (1.5).
 - Jasne greške na srpskom (npr. period van dostupnih podataka, neispravan posao). UI ih kasnije prikazuje bez traceback-a (UI specifikacija §18).
 
+### 2.2.1. Napomena iz faze 01: posebni slučajevi u podacima
+
+Korisnik može izabrati bilo koji period iz `simulation_data.csv` (vidi `data/README.md`), pa kod mora da podrži sledeće slučajeve, iako se ne javljaju u danima scenarija:
+
+- **Dani sa 23 i 25 sati.** Zbog prelaska na letnje i zimsko vreme, 26. 3. 2023. ima 23 reda (sat 02:00 ne postoji), a 29. 10. 2023. ima 25 redova (02:00 se javlja dva puta, kao `+02:00` i `+01:00`).
+  - Ne pretpostavljati 24 sata po danu (npr. `range(24)` ili `broj_dana × 24`). Broj sati perioda je broj redova u izdvojenom periodu.
+  - Vremenske oznake čitati sa pomakom od UTC; bez pomaka bi se dva sata 02:00 29. 10. spojila u jedan.
+  - Osnovna potrošnja se dodeljuje po satu lokalnog vremena iz vremenske oznake (`base_load_profile.csv`, kolona `hour`): 26. 3. nema vrednost za sat 2, a 29. 10. se vrednost za sat 2 koristi dva puta.
+  - `dolazak_h` i `rok_h` su sati od početka perioda (faza 01, 1.5), odnosno redni brojevi redova. Na danu sa 25 sati `rok_h = 24` zato pada u 23:00 po lokalnom vremenu.
+- **Cena 0.** U 15 sati 2023. cena je tačno 0 €/kWh (realni podaci, nema negativnih cena). To je ispravna vrednost, a ne nedostajući podatak:
+  - ne proveravati podatke sa `if not cena` niti tretirati 0 kao prazno polje;
+  - ne deliti cenom;
+  - ukupan trošak naivnog rasporeda teoretski može biti 0 €, pa procentualna promena troška u `compare` ne sme da izazove deljenje nulom. Način prikaza u tom slučaju dogovoriti sa autorom.
+- Testovi u 2.5 treba da pokriju po jedan primer za dan sa 23 sata, dan sa 25 sati i sat sa cenom 0.
+
 ### 2.3. `simulation/balance.py`
 
 - `compute_balance(inputs, scheduled_jobs, max_grid_kw) -> HourlyBalance` po formulama iz `00_plan.md` §1.3.

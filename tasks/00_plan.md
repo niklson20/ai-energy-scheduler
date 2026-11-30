@@ -220,11 +220,11 @@ Faze 01–04 se rade bez UI-ja i završavaju se tek kada se rezultati mogu prove
 
 Ova pitanja nisu definisana u dokumentima. Agent ih ne rešava sam, već ih postavlja autoru kada dođe do faze u kojoj su potrebna.
 
-| # | Pitanje | Faza |
-|---|---|---|
-| OP-1 | Tačne vrednosti osnovne potrošnje (profil po satu) na nivou Dashboard skale. | 01 |
-| OP-2 | Broj poslova u osnovnom skupu (dokument o podacima predlaže 20–30) i u povećanom skupu za scenario 3 (dokument pominje 10, 20 ili 50). | 01 |
-| OP-3 | Koji konkretni datumi se koriste za tri scenarija (zavisi od dostupnih podataka; slike prikazuju 2025, ali to je samo primer). | 01 |
-| OP-4 | Kako se AI poslovi definišu kada period traje više dana (ponavljanje dnevnog skupa ili poseban skup za ceo period). | 04 |
-| OP-5 | Ako neki realni izvor nije besplatno dostupan: koja zamena (drugi izvor ili simulacija)? | 01 |
-| OP-6 | Podrazumevane vrednosti limita mreže i instalisane PV snage (slike prikazuju 1000 kW i 1,0 MW). | 04 |
+| # | Pitanje | Faza | Status |
+|---|---|---|---|
+| OP-1 | Tačne vrednosti osnovne potrošnje (profil po satu) na nivou Dashboard skale. | 01 | **rešeno:** 400 → 580 kW (00–18 h), pa do 430 kW (23 h); `data/README.md` §4 |
+| OP-2 | Broj poslova u osnovnom skupu (dokument o podacima predlaže 20–30) i u povećanom skupu za scenario 3 (dokument pominje 10, 20 ili 50). | 01 | **rešeno:** 25 poslova (`osnovni.csv`) i 50 poslova (`povecan_kratki_rokovi.csv`); `data/README.md` §5 |
+| OP-3 | Koji konkretni datumi se koriste za tri scenarija (zavisi od dostupnih podataka; slike prikazuju 2025, ali to je samo primer). | 01 | **rešeno:** 13. 6. 2023. (visok solar), 15. 6. 2023. (nizak solar), 9. 6. 2023. (mnogo poslova); `data/README.md` §6 |
+| OP-4 | Kako se AI poslovi definišu kada period traje više dana (ponavljanje dnevnog skupa ili poseban skup za ceo period). | 04 | otvoreno |
+| OP-5 | Ako neki realni izvor nije besplatno dostupan: koja zamena (drugi izvor ili simulacija)? | 01 | **rešeno:** cena iz Embera (podaci ENTSO-E) umesto SEEPEX-a; CO₂ izračunat iz ENTSO-E proizvodnje i IPCC faktora životnog ciklusa umesto Electricity Maps; `data/README.md` §1 |
+| OP-6 | Podrazumevane vrednosti limita mreže i instalisane PV snage (slike prikazuju 1000 kW i 1,0 MW). | 04 | otvoreno |
