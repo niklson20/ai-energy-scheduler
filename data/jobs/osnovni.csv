@@ -1,0 +1,26 @@
+id,naziv,tip,snaga_kw,trajanje_h,dolazak_h,rok_h
+AI-001,Trening modela #1,trening,230,1,3,12
+AI-002,Batch obrada #2,batch,190,4,6,20
+AI-003,Trening modela #3,trening,200,1,13,24
+AI-004,Evaluacija #4,evaluacija,50,4,7,19
+AI-005,Evaluacija #5,evaluacija,80,3,0,7
+AI-006,Trening modela #6,trening,250,1,6,17
+AI-007,Batch obrada #7,batch,50,2,15,24
+AI-008,Evaluacija #8,evaluacija,120,3,7,17
+AI-009,Batch obrada #9,batch,140,1,17,24
+AI-010,Evaluacija #10,evaluacija,80,2,3,13
+AI-011,Evaluacija #11,evaluacija,150,4,6,22
+AI-012,Batch obrada #12,batch,140,4,12,24
+AI-013,Evaluacija #13,evaluacija,60,4,12,23
+AI-014,Batch obrada #14,batch,100,3,11,24
+AI-015,Trening modela #15,trening,190,1,16,23
+AI-016,Batch obrada #16,batch,160,4,15,23
+AI-017,Trening modela #17,trening,140,4,5,15
+AI-018,Evaluacija #18,evaluacija,120,1,17,24
+AI-019,Evaluacija #19,evaluacija,120,4,11,24
+AI-020,Evaluacija #20,evaluacija,160,4,0,12
+AI-021,Batch obrada #21,batch,210,2,17,24
+AI-022,Trening modela #22,trening,180,1,11,23
+AI-023,Evaluacija #23,evaluacija,220,2,13,24
+AI-024,Batch obrada #24,batch,160,4,0,13
+AI-025,Evaluacija #25,evaluacija,220,3,0,14

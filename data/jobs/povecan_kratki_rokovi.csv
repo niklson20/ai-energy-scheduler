@@ -1,0 +1,51 @@
+id,naziv,tip,snaga_kw,trajanje_h,dolazak_h,rok_h
+AI-001,Trening modela #1,trening,70,1,5,7
+AI-002,Evaluacija #2,evaluacija,140,3,6,11
+AI-003,Evaluacija #3,evaluacija,60,2,20,23
+AI-004,Batch obrada #4,batch,210,3,14,19
+AI-005,Evaluacija #5,evaluacija,130,1,11,12
+AI-006,Batch obrada #6,batch,150,4,16,21
+AI-007,Trening modela #7,trening,220,2,7,9
+AI-008,Trening modela #8,trening,100,3,4,7
+AI-009,Evaluacija #9,evaluacija,210,3,21,24
+AI-010,Evaluacija #10,evaluacija,100,4,16,21
+AI-011,Batch obrada #11,batch,230,3,14,18
+AI-012,Trening modela #12,trening,170,4,16,22
+AI-013,Trening modela #13,trening,200,3,16,20
+AI-014,Evaluacija #14,evaluacija,160,4,11,16
+AI-015,Evaluacija #15,evaluacija,220,4,7,12
+AI-016,Batch obrada #16,batch,100,3,9,13
+AI-017,Batch obrada #17,batch,210,4,6,11
+AI-018,Batch obrada #18,batch,210,3,19,24
+AI-019,Trening modela #19,trening,150,1,23,24
+AI-020,Trening modela #20,trening,60,1,18,20
+AI-021,Trening modela #21,trening,80,2,7,10
+AI-022,Trening modela #22,trening,60,4,1,7
+AI-023,Trening modela #23,trening,160,3,7,10
+AI-024,Evaluacija #24,evaluacija,50,1,2,3
+AI-025,Trening modela #25,trening,60,1,8,10
+AI-026,Trening modela #26,trening,100,2,22,24
+AI-027,Trening modela #27,trening,170,1,4,5
+AI-028,Trening modela #28,trening,50,3,20,24
+AI-029,Evaluacija #29,evaluacija,80,3,15,19
+AI-030,Trening modela #30,trening,140,4,19,24
+AI-031,Evaluacija #31,evaluacija,60,3,19,23
+AI-032,Evaluacija #32,evaluacija,90,4,2,6
+AI-033,Evaluacija #33,evaluacija,150,1,14,15
+AI-034,Trening modela #34,trening,210,4,16,21
+AI-035,Batch obrada #35,batch,90,3,8,12
+AI-036,Evaluacija #36,evaluacija,180,1,17,20
+AI-037,Trening modela #37,trening,60,3,4,7
+AI-038,Trening modela #38,trening,100,1,20,22
+AI-039,Trening modela #39,trening,210,1,7,8
+AI-040,Evaluacija #40,evaluacija,190,1,2,4
+AI-041,Evaluacija #41,evaluacija,120,3,21,24
+AI-042,Batch obrada #42,batch,130,1,1,2
+AI-043,Batch obrada #43,batch,180,2,16,18
+AI-044,Evaluacija #44,evaluacija,70,2,3,5
+AI-045,Trening modela #45,trening,100,2,6,8
+AI-046,Trening modela #46,trening,210,4,9,14
+AI-047,Evaluacija #47,evaluacija,250,4,6,10
+AI-048,Evaluacija #48,evaluacija,180,4,0,6
+AI-049,Evaluacija #49,evaluacija,230,1,16,18
+AI-050,Evaluacija #50,evaluacija,100,1,15,18

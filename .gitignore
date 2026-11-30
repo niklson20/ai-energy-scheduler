@@ -8,6 +8,10 @@ venv/
 # Tajni ključevi (npr. ENTSO-E API token)
 .env
 
+# ENTSO-E sirovi podaci: licenca za javno objavljivanje nije potvrđena,
+# preuzimaju se skriptom scripts/fetch_generation.py uz sopstveni token
+data/raw/entsoe_*
+
 # Lokalni radni fajlovi (promptovi za AI agente, ne objavljuju se)
 tasks/promptovi/
 tasks/prompt_za_agenta.md
