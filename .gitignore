@@ -14,7 +14,6 @@ data/raw/entsoe_*
 
 # Lokalni radni fajlovi (promptovi za AI agente, ne objavljuju se)
 tasks/promptovi/
-tasks/prompt_za_agenta.md
 tasks/ilustracije_promptovi.md
 
 # NiceGUI lokalno skladište

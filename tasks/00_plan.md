@@ -202,9 +202,9 @@ ai-energy-scheduler/
 | 10 | `10_o_aplikaciji.md` | O aplikaciji prema `o_aplikaciji.jpeg` | 05 |
 | 11 | `11_testiranje_i_predaja.md` | provera kroz tri scenarija, what-if, vizuelna provera prema slikama, README | sve |
 | — | `ilustracije_promptovi.md` | promptovi za AI agente koji prave ilustracije; autor postavlja fajlove u `app/assets/images/` | pre faza 05–10 |
-| — | `prompt_za_agenta.md`, `promptovi/` | šablon i gotovi promptovi za predaju faza AI agentu | pre svake faze |
+| — | `promptovi/` | uputstvo i šablon za pravljenje promptova, gotovi promptovi za predaju faza AI agentu i prompt za testiranje faze | pre i posle svake faze |
 
-Fajlovi `ilustracije_promptovi.md`, `prompt_za_agenta.md` i folder `promptovi/` su **lokalni radni fajlovi**. Nalaze se u `.gitignore` i ne objavljuju se u repozitorijumu. Ilustracije koje su po njima napravljene nalaze se u `app/assets/images/`.
+Fajl `ilustracije_promptovi.md` i folder `promptovi/` su **lokalni radni fajlovi**. Nalaze se u `.gitignore` i ne objavljuju se u repozitorijumu. Ilustracije koje su po njima napravljene nalaze se u `app/assets/images/`.
 
 Faze 01–04 se rade bez UI-ja i završavaju se tek kada se rezultati mogu proveriti iz komandne linije. Tek tada počinje UI. Dok ilustracije ne budu dostavljene, UI faze koriste prazan prostor istih dimenzija na njihovom mestu, a ne zamenske slike.
 
