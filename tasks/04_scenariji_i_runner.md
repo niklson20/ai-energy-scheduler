@@ -26,7 +26,8 @@ Nazivi i opisi su iz `00_plan.md` §1.6.
 ### 4.2. Više dana (OP-4)
 
 - Pre implementacije pitati autora kako se poslovi definišu za period duži od jednog dana.
-- Dok se ne odluči, `run_simulation` za period duži od jednog dana koristi poslove tačno onakve kakvi su prosleđeni. Validacija proverava `rok_h ≤ 24 × broj dana u periodu`.
+- Dok se ne odluči, `run_simulation` za period duži od jednog dana koristi poslove tačno onakve kakvi su prosleđeni. Validacija proverava `rok_h ≤ broj sati perioda`, odnosno broj redova u izdvojenom periodu (`len(inputs.timestamps)`), a ne `24 × broj dana`, jer dani prelaska na letnje i zimsko vreme imaju 23 i 25 sati (faza 02, 2.2.1).
+- Posao čiji je rok posle kraja perioda daje **jasnu grešku**, npr. „Posao AI-003: rok (24. sat) je posle kraja perioda od 23 sata.“ To se dešava sa poslovima scenarija na dan 26. 3. 2023, koji ima 23 sata. Rok se ne skraćuje automatski i poslovi se ne menjaju. Korisnik menja period ili posao.
 
 ### 4.3. `simulation/runner.py`
 
@@ -39,8 +40,9 @@ def run_simulation(params: SimulationParams) -> SimulationResult:
     return SimulationResult(params, inputs, naive, greedy)
 ```
 
+- `validate` proverava poslove funkcijom `validate_job(job, period_hours) -> list[str]` (lista poruka, prazna ako je posao ispravan) i jedinstvenost `id`. Funkcija se dodaje u `simulation/data_loader.py` tako što se u nju izdvoje pravila koja su sada unutar `load_jobs` (faza 01, 1.5). Istu funkciju koriste `load_jobs` i dijalog za posao na Podešavanjima (`07_podesavanja.md` §7.4), pa se pravila nigde ne kopiraju.
 - `build_result` poziva `compute_balance` i `compute_metrics`.
-- Upozorenja (ne greške) vratiti uz rezultat, npr. „osnovna potrošnja probija limit mreže u N sati“.
+- Upozorenja (ne greške) vratiti uz rezultat, npr. „osnovna potrošnja probija limit mreže u N sati“. Za to se `SimulationResult` (faza 02, `models.py`) proširuje poljem `warnings: list[str]` (prazna lista ako upozorenja nema). Prikaz upozorenja: `detailed_analysis` (4.5) i UI faze 06, 07 i 09.
 - Funkcija je čista: nema globalnog stanja i ne menja ulazne parametre.
 
 ### 4.4. Provera bez UI-ja
@@ -60,24 +62,33 @@ Tekstove koje prikazuju Dashboard (kartica Zaključak) i Izveštaj (Detaljna ana
 
 | Stavka | Uslov | Naslov — opis |
 |---|---|---|
-| Solar | greedy iskorišćenost > naivna | **Efikasno korišćenje viška solarne energije** — veći deo potrošnje je preusmeren na period najveće solarne proizvodnje. |
+| Solar | Σ PV = 0 (proverava se prvo) | **Nema solarne proizvodnje** — u izabranom periodu solarna elektrana ne proizvodi energiju. |
+| | greedy iskorišćenost > naivna | **Efikasno korišćenje viška solarne energije** — veći deo potrošnje je preusmeren na period najveće solarne proizvodnje. |
 | | inače | **Iskorišćenost solarne energije nije povećana** — {greedy} u odnosu na {naivni} kod naivnog rasporeda. |
-| | Σ PV = 0 | **Nema solarne proizvodnje** — u izabranom periodu solarna elektrana ne proizvodi energiju. |
 | Vršna snaga | greedy < naivni | **Smanjenje vršne snage iz mreže** — vršna snaga je smanjena za {x} (sa {naivni} na {greedy}). |
 | | inače | **Vršna snaga iz mreže nije smanjena** — {naivni} kod naivnog i {greedy} kod Greedy rasporeda. |
 | Poslovi | 0 nezavršenih | **Svi poslovi završeni u roku** — 0 nezavršenih poslova, uz poštovanje svih definisanih rokova. |
-| | N > 0 | **Nezavršeni poslovi: {N}** — za njih nije pronađen termin u roku ispod maksimalne snage iz mreže. |
+| | N > 0 | **Nezavršeni poslovi: {N}** — za njih nije pronađen termin u roku ispod maksimalne snage iz mreže. Deo razlike u trošku i emisiji potiče od {N} nepokrenutih poslova ({X kWh}). |
+| Limit mreže | naivni ima `limit_exceeded_hours > 0` | status `upozorenje`, **Naivni raspored probija limit mreže** — u {N} sati, najviše za {X kW}; Greedy raspored poštuje limit. Ako naivni ne probija limit, ove stavke nema. |
+| Upozorenja | za svako upozorenje iz `result.warnings` | status `upozorenje`, **Upozorenje** — tekst upozorenja (npr. „osnovna potrošnja probija limit mreže u N sati“). Bez upozorenja nema ni ove stavke. |
 
-`conclusion(result) -> str`: jedna do dve rečenice. Nabraja koji pokazatelji su se poboljšali, sa stvarnim procentima (trošak, CO₂, iskorišćenost solara), a zatim one koji su se pogoršali, ako ih ima, i broj nezavršenih poslova. Obrazac za povoljan slučaj (Dashboard slika): „Greedy raspored omogućava uštedu od {x} u troškovima energije i smanjenje emisije CO₂ za {y}.“ Bez unapred upisanih brojeva (UI specifikacija §15).
+`conclusion(result) -> str`: jedna do dve rečenice. Nabraja koji pokazatelji su se poboljšali, sa stvarnim procentima (trošak, CO₂, iskorišćenost solara), a zatim one koji su se pogoršali, ako ih ima, i broj nezavršenih poslova. Ako ima nezavršenih poslova, zaključak dodaje rečenicu „Deo razlike u trošku i emisiji potiče od {N} nepokrenutih poslova ({X kWh}).“ ({X} = Σ snaga × trajanje nezavršenih poslova), da ušteda ne bi izgledala veća nego što jeste (`00_plan.md` §1.4). Obrazac za povoljan slučaj (Dashboard slika): „Greedy raspored omogućava uštedu od {x} u troškovima energije i smanjenje emisije CO₂ za {y}.“ Bez unapred upisanih brojeva (UI specifikacija §15).
 
 Brojevi u tekstovima se formatiraju srpskim formatom (`00_plan.md` §1.9). Funkcije za formatiranje se zato nalaze u modulu koji ne zavisi od NiceGUI-ja (npr. `simulation/formatting.py`), a `app/` ih ponovo koristi.
+
+Poruke o greškama u `simulation/data_loader.py` (faza 02) sada pišu datum kao „2. 1. 2023.“ preko lokalne funkcije `format_date`. Kada nastane `formatting.py`, `format_date` se uklanja, a poruke koriste formater datuma odande (`dd.mm.gggg`, npr. „02.01.2023“, UI specifikacija §19), kako bi datumi bili isti u celoj aplikaciji.
 
 ### 4.6. Testovi (`tests/test_runner.py`, `tests/test_conclusions.py`)
 
 - Svaki scenario se izvršava bez greške.
 - Naivni i greedy koriste identične `inputs` (isti objekat ili jednake vrednosti).
 - Neispravni parametri (negativna snaga, period van podataka) daju jasnu grešku.
-- `detailed_analysis` i `conclusion` daju ispravan tekst za povoljan slučaj, nepovoljan slučaj i slučaj sa nezavršenim poslovima.
+- `detailed_analysis` i `conclusion` daju ispravan tekst za povoljan slučaj, nepovoljan slučaj i slučaj sa nezavršenim poslovima (uključujući rečenicu o nepokrenutim poslovima i kWh).
+- Stavka „Naivni raspored probija limit mreže“ postoji samo kada naivni zaista probija limit.
+- `validate_job` vraća iste poruke kao dosadašnja validacija u `load_jobs`, a postojeći testovi za `load_jobs` i dalje prolaze.
+- Poruke o greškama za period (npr. period van dostupnih podataka) prikazuju datume u formatu `dd.mm.gggg`.
+- Limit mreže niži od osnovne potrošnje daje upozorenje u `result.warnings` i odgovarajuću stavku u `detailed_analysis`.
+- Rok veći od broja sati perioda daje jasnu grešku (npr. posao sa `rok_h = 24` na dan sa 23 sata, 26. 3. 2023).
 
 ---
 
@@ -85,5 +96,5 @@ Brojevi u tekstovima se formatiraju srpskim formatom (`00_plan.md` §1.9). Funkc
 
 - [ ] OP-3, OP-4 i OP-6 su razrešeni sa autorom.
 - [ ] `run_simulation` je jedina funkcija koju UI treba da pozove za simulaciju.
-- [ ] CLI provera radi za sva tri scenarija i ispisuje i tekstove iz `conclusions.py`.
+- [ ] CLI provera radi za sva tri scenarija i ispisuje tekstove iz `conclusions.py` i upozorenja.
 - [ ] Svi testovi prolaze.

@@ -66,9 +66,11 @@ Dimenzije su po UI specifikaciji §6: širina 190 px, fiksiran, 100vh.
 Običan Python modul (bez state-management biblioteka), jedna instanca za aplikaciju:
 
 - `params`: trenutni parametri (period od–do, limit mreže, PV snaga, scenario, lista poslova). Dele ih Dashboard i Podešavanja, a svaka izmena odmah se upisuje u `params` (nema dugmeta „Sačuvaj“).
-- `whatif`: vrednosti what-if kontrola, **odvojene** od `params` i od poslednjeg rezultata (UI specifikacija §14).
+- Izbor scenarija postavlja `params.scenario_id`, predloženi period i skup poslova. **Svaka** kasnija izmena (poslovi, period, limit mreže ili PV snaga) postavlja `params.scenario_id = None`, što Izveštaj prikazuje kao „Prilagođeno“ (`09_izvestaj.md` §9.2). Novi izbor scenarija ponovo postavlja `scenario_id`.
+- `jobs_modified`: da li su poslovi ručno menjani posle izbora scenarija (dodavanje, izmena, brisanje). Koristi se za potvrdu pre zamene poslova pri izboru scenarija (`07_podesavanja.md` §7.3).
+- What-if analiza nema posebno stanje: radi se kroz `params` i ponovno pokretanje (`00_plan.md` §1.7, §1.9).
 - `last_result: SimulationResult | None` i `status`.
-- `run(params)`: postavlja status „u toku“ i poziva `simulation.runner.run_simulation`. Kod uspeha menja `last_result`, a kod greške **zadržava** prethodni rezultat i čuva poruku greške (UI specifikacija §18).
+- `run(params)`: postavlja status „u toku“ i poziva `simulation.runner.run_simulation`. Kod uspeha menja `last_result`, a kod greške **zadržava** prethodni rezultat i čuva poruku greške (UI specifikacija §18). Upozorenja su u `last_result.warnings` (faza 04, 4.3).
 - Zaštita od dvostrukog pokretanja dok simulacija traje.
 - Simulaciju pokretati van UI petlje (npr. `run.io_bound` / `run.cpu_bound` u NiceGUI), kako bi spinner radio.
 

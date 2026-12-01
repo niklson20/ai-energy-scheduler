@@ -88,7 +88,8 @@ PV(t)                = profil_po_kWp(t) × instalisana_snaga [kWp]
 Promena iskorišćenosti solara između dva rasporeda se izražava u **procentnim poenima (pp)**. Ostale promene se izražavaju u %.
 
 - Ako je vrednost naivnog rasporeda 0 (npr. trošak 0 € ili 0 nezavršenih poslova), procentualna promena se ne računa i prikazuje se kao „—“.
-- Ako se vrednosti dva rasporeda ne razlikuju, promena nije ni povoljna ni nepovoljna (neutralna oznaka).
+- Ako se vrednosti dva rasporeda ne razlikuju, promena nije ni povoljna ni nepovoljna (neutralna oznaka): siva (`--text-muted`, badge na `--bg-surface-muted`), bez strelice, npr. „0 %“ ili „0 pp“.
+- Ako Greedy ostavi poslove neraspoređene, njegov trošak i CO₂ su manji delom i zato što ti poslovi nisu potrošili energiju, dok naivni raspored uvek pokreće sve poslove. Tekstovi rezultata to moraju reći (faza 04, 4.5).
 
 ### 1.5. Algoritmi
 
@@ -122,11 +123,13 @@ Scenario **predlaže** period. Korisnik može ručno promeniti period nakon izbo
 
 | Zahtev iz zadatka | Kako je pokriveno |
 |---|---|
-| Maksimalna snaga iz mreže | polje na Dashboard-u i Podešavanjima, slider na what-if kartici |
-| Instalisana snaga solarne elektrane | polje na Dashboard-u i Podešavanjima, slider na what-if kartici |
+| Maksimalna snaga iz mreže | polje na Dashboard-u i Podešavanjima |
+| Instalisana snaga solarne elektrane | polje na Dashboard-u i Podešavanjima |
 | Profil solarne proizvodnje | izbor perioda (drugi dan znači drugi realni profil) i instalisana snaga |
 | Cena električne energije | izbor perioda (drugi dan znači druge realne satne cene) |
 | Karakteristike AI poslova | „Lista AI poslova“ na stranici Podešavanja (dodavanje, izmena, brisanje) |
+
+**What-if analiza** (projektni zadatak §3: „menjanje parametara i ponovno pokretanje simulacije“) radi se kroz red parametara na Dashboard-u i dugme „Pokreni simulaciju“. Zasebna what-if kartica sa sliderima se ne pravi, jer bi ponavljala ista dva polja (§1.9).
 
 Ne dodaju se opcije koje zadatak ne definiše. Zato je sa slike Podešavanja **izbačena cela sekcija „Ograničenja i opcije“**: prekidač limita mreže, „Korišćenje solarnih podataka iz profila“, „Optimizacija troškova“, „Minimizacija emisije CO₂“ i „Poštovanje prioriteta poslova“.
 
@@ -147,8 +150,11 @@ Ne dodaju se opcije koje zadatak ne definiše. Zato je sa slike Podešavanja **i
 | Boje | **UI specifikacija §3** važi svuda, i kada slika pokazuje drugu boju. Solarna proizvodnja je uvek žuta `#FFB82E` (na slici Rezultata je zelena). Tipovi poslova: Trening modela `#3485E8`, Batch obrada `#20B66A`, Evaluacija `#9147D5`, neraspoređen `#E55353` (na slikama Podešavanja i Rezultata su trening i obrada zamenjeni). |
 | Format brojeva | **srpski** po UI specifikaciji §19 (`412,50 €`, `1.054,7 kg`, `87,6 %`), iako slike koriste engleski format. |
 | Nazivi | ujednačeni na svim stranicama: „Naivni“ / „Greedy“ (ne „Naive“, „Optimizovani“, „Početni raspored“); „Nezavršeni poslovi“ (ne „Neizvršenih poslova“); „Instalisana solarna snaga“ (ne „Instalirana“); „Poređenje algoritama“ (ne „Poređenje rasporeda“); „Iskorišćenost solarne energije“ (ne „Solarno korišćenje“); statusi tačno kao u UI specifikaciji §7. |
+| Vremenska osa | ista na svim grafikonima (bilans, cena, Gantt) i na obe stranice: za jedan dan od **00:00 do 24:00**, oznake na 4 sata, kao na slici Rezultata (slika Dashboard-a ide do 23:00). Tačke linijskih grafikona su na početku sata (00:00 … 23:00), a posao sa rokom 24 završava se u 24:00. |
 | Zupčanik u zaglavlju Dashboard-a | vodi na stranicu Podešavanja. Na ostalim stranicama ga nema, kao ni na slikama. |
-| Elementi koji nisu na slici | ne dodaju se, čak i ako ih UI specifikacija pominje (npr. dugme „Vrati početne vrednosti“ na what-if kartici). Izuzetak su stanja iz UI specifikacije §18 (prazan prikaz, spinner, greška), jer ih statična slika ne može prikazati. |
+| Elementi koji nisu na slici | ne dodaju se, čak i ako ih UI specifikacija pominje. Izuzetak su stanja iz UI specifikacije §18 (prazan prikaz, spinner, greška) i poruke o upozorenjima (faza 04, 4.3), jer ih statična slika ne može prikazati. |
+| What-if kartica (Dashboard) | **ne pravi se**, iako je na slici i u UI specifikaciji §14. PV snaga i limit mreže se menjaju samo u redu parametara (§1.7). Donji red Dashboard-a ima samo karticu „Zaključak“ preko cele širine. |
+| „Moguće integracije“ | kartica se **ne pravi** ni na Dashboard-u ni na O aplikaciji, iako je na obe slike i u UI specifikaciji §16. Aplikacija prikazuje samo ono što je implementirano. Na O aplikaciji „Tehnologije“ zauzima ceo donji red. |
 | Primeri brojeva na slikama | samo ilustracija formata; sve vrednosti dolaze iz simulacije. |
 
 ---
@@ -174,9 +180,10 @@ ai-energy-scheduler/
 │   ├── schedulers.py            # naive_schedule, greedy_schedule
 │   ├── scenarios.py             # definicije tri scenarija
 │   ├── conclusions.py           # tekstovi zaključka i detaljne analize iz rezultata
+│   ├── formatting.py            # srpski format brojeva, datuma i vremena (koriste ga i conclusions.py i app/)
 │   └── runner.py                # run_simulation(params) → SimulationResult (oba algoritma)
 ├── app/                         # UI (UI specifikacija §2.2)
-│   ├── layout.py, state.py, formatting.py, report_pdf.py
+│   ├── layout.py, state.py, report_pdf.py
 │   ├── pages/ (dashboard, settings, results, report, about)
 │   ├── components/ (sidebar, page_header, kpi_card, charts, form_controls)
 │   ├── assets/images/           # ilustracije (tasks/ilustracije_promptovi.md)

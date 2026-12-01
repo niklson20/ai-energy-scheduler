@@ -2,9 +2,11 @@
 
 **Referentna slika:** `docs/UI_slike/o_aplikaciji.jpeg`
 **Ruta:** `/o-aplikaciji`
-**Izvor zahteva:** slika (strogo, `tasks/00_plan.md` §1.9), projektni zadatak §1 i „Napomena — Integracije“.
+**Izvor zahteva:** slika (strogo, `tasks/00_plan.md` §1.9), projektni zadatak §1.
 
-Stranica je statična. Sadržaj je **samo** ono što je na slici. Ne dodaju se sekcije poput „Naivni vs. Greedy“ ili „Arhitektura sistema“.
+Stranica je statična. Sadržaj je **samo** ono što je na slici i što je implementirano u projektu. Ne dodaju se sekcije poput „Naivni vs. Greedy“ ili „Arhitektura sistema“.
+
+**Izmena u odnosu na sliku:** kartica „Moguće integracije“ se **ne pravi** (`00_plan.md` §1.9), jer integracije nisu implementirane. Kartica „Tehnologije“ zauzima ceo donji red.
 
 ---
 
@@ -14,7 +16,7 @@ Stranica je statična. Sadržaj je **samo** ono što je na slici. Ne dodaju se s
 Zaglavlje: „O aplikaciji“ + podnaslov
 Cilj projekta (tekst + 4 oznake)       │ Ilustracija data centra
 Kako funkcioniše? — 3 koraka sa strelicama (cela širina)
-Moguće integracije                     │ Tehnologije (3 pločice)
+Tehnologije — 3 pločice (cela širina)
 ```
 
 ---
@@ -55,18 +57,9 @@ Moguće integracije                     │ Tehnologije (3 pločice)
   | 2 | 2. Greedy optimizacija | Raspored poslova prema rokovima i ograničenjima | `psychology` | `--optimized-soft` / `--optimized` |
   | 3 | 3. Pregled rezultata | Poređenje troška, emisija i solarne energije | `bar_chart` | `--secondary-soft` / `--secondary` |
 
-### 10.5. Moguće integracije
+### 10.5. Tehnologije
 
-- Kartica sa ikonom `extension` i naslovom „Moguće integracije“.
-- Tri stavke sa zelenom ikonom `check_circle`:
-  - „Sistemi za upravljanje mikromrežom (GMS)“;
-  - „Baterijska skladišta energije (BESS)“;
-  - „Klaster menadžment sistemi (Slurm, Kubernetes)“.
-- Bez teksta koji sugeriše da su integracije aktivne (UI specifikacija §16).
-
-### 10.6. Tehnologije
-
-- Kartica sa ikonom `layers` i naslovom „Tehnologije“.
+- Kartica preko cele širine, sa ikonom `layers` i naslovom „Tehnologije“.
 - Tri pločice jednake širine sa svetlom pozadinom, logotipom levo i podebljanim nazivom:
   - Python — `--primary-soft`, logo `app/assets/images/logo_python.svg`;
   - NiceGUI — `--optimized-soft`, logo `app/assets/images/logo_nicegui.svg`;
@@ -77,8 +70,8 @@ Moguće integracije                     │ Tehnologije (3 pločice)
 
 ## Kontrolna lista za vizuelnu proveru (screenshot vs. `o_aplikaciji.jpeg`)
 
-- [ ] Raspored 2 + 1 + 2 kartice kao na slici.
+- [ ] Raspored 2 + 1 + 1 kartica: kao na slici, ali bez kartice „Moguće integracije“, a „Tehnologije“ zauzima ceo donji red.
 - [ ] Svi tekstovi doslovno kao u ovom fajlu.
 - [ ] Četiri oznake u „Cilju projekta“ i tri koraka sa strelicama u „Kako funkcioniše?“.
 - [ ] Ilustracija data centra i logotipi tehnologija na svojim mestima.
-- [ ] Nema dodatnih sekcija.
+- [ ] Nema dodatnih sekcija i nema pominjanja integracija.

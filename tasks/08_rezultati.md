@@ -34,7 +34,7 @@ Raspored AI poslova (Gantt)   │ Poređenje algoritama
 ### 8.3. Energetski bilans i cena
 
 - Isti grafikoni kao na Dashboard-u (`06_dashboard.md` §6.4–6.5), na istom mestu u dve kolone.
-- Osa X za jednodnevni period: 00:00–24:00, oznake svaka 4 sata (kao na slici).
+- Osa X za jednodnevni period: 00:00–24:00, oznake svaka 4 sata (kao na slici i na Dashboard-u, `00_plan.md` §1.9).
 - Solarna proizvodnja je žuta `#FFB82E`, a ne zelena kao na slici (`00_plan.md` §1.9).
 
 ### 8.4. Raspored AI poslova (Gantov dijagram)

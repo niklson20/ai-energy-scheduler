@@ -26,14 +26,15 @@ Rezultate sačuvati u `docs/rezultati_scenarija.md` (tabele i kratko tumačenje)
 
 ### 11.3. What-if analiza (projektni zadatak §3)
 
+- What-if analiza se radi kroz red parametara na Dashboard-u i ponovno pokretanje simulacije (`00_plan.md` §1.7). Posebne what-if kartice nema.
 - Promeniti PV snagu (npr. manja i veća od podrazumevane) i limit mreže (strožiji i blaži) i proveriti da se pokazatelji i raspored menjaju logično.
 - Strožiji limit ne sme da proizvede greedy raspored koji probija limit.
 - Promena poslova na stranici Podešavanja utiče na rezultat.
 
 ### 11.4. UI provera
 
-- Proći kroz sve stavke iz UI specifikacije §21 (vizuelno, funkcionalno, tehnički).
-- Proveriti stanja: pre prve simulacije, tokom simulacije, greška (npr. neispravan posao, period van podataka) i uspeh.
+- Proći kroz sve stavke iz UI specifikacije §21 (vizuelno, funkcionalno, tehnički). Izuzetak su stavke koje menja `00_plan.md` §1.9: donji red Dashboard-a ima samo Zaključak (bez What-if i integracija), a what-if parametri se menjaju u redu parametara.
+- Proveriti stanja: pre prve simulacije, tokom simulacije, greška (npr. neispravan posao, period van podataka, dan sa 23 sata uz poslove scenarija) i uspeh, sa upozorenjima i bez njih.
 - Proveriti srpski format brojeva na svim stranicama i u PDF-u.
 
 ### 11.5. Vizuelna provera prema slikama

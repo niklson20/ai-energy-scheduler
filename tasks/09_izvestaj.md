@@ -33,7 +33,7 @@ Kartica sa ikonom `settings` i naslovom „Osnovne informacije“. Tri reda razd
 | Ikona | Labela | Vrednost |
 |---|---|---|
 | `calendar_month` | Period simulacije | „24.06.2025 – 25.06.2025“ |
-| `science` | Izabrani scenario | naziv scenarija (ili „Prilagođeno“, ako su poslovi ručno menjani) |
+| `science` | Izabrani scenario | naziv scenarija iz `result.params.scenario_id`, ili „Prilagođeno“ ako je `scenario_id` `None`, tj. ako je posle izbora scenarija bilo šta menjano: poslovi, period, limit mreže ili PV snaga (`05_ui_osnova.md` §5.6) |
 | `layers` | Korišćeni algoritam | „Greedy“ |
 
 ### 9.3. Ušteda u troškovima
@@ -42,7 +42,8 @@ Kartica sa ikonom `settings` i naslovom „Osnovne informacije“. Tri reda razd
   - naslov „Ušteda u troškovima“;
   - velika vrednost (≈ 40 px / 700): strelica nadole `--optimized` + procenat uštede, npr. „↓ 18,7 %“;
   - ispod: „94,70 € u odnosu na naivni raspored“ (iznos podebljan).
-- Ako Greedy nije jeftiniji: naslov „Promena troškova“, strelica nagore u `--danger`, pozadina `--danger-bg` i tekst „… više u odnosu na naivni raspored“. Ne prikazivati negativnu uštedu kao uštedu.
+- Ako je Greedy skuplji: naslov „Promena troškova“, strelica nagore u `--danger`, pozadina `--danger-bg` i tekst „… više u odnosu na naivni raspored“. Ne prikazivati negativnu uštedu kao uštedu.
+- Ako su troškovi jednaki: naslov „Bez promene troškova“, pozadina `--bg-surface-muted`, vrednost „0 %“ u `--text-muted`, bez strelice (`00_plan.md` §1.4).
 
 ### 9.4. Sažetak rezultata
 
@@ -66,12 +67,12 @@ Kartica sa ikonom `bar_chart` i naslovom „Sažetak rezultata“. Pet redova ra
   | Iskorišćenost solarne energije | | | badge „↑ +5,5 pp“ |
   | Vršna snaga | | | badge „↓ −11,4 %“ |
 
-- Badge „Poboljšanje“ je zelen (`--success-bg` / `--success`) kada je promena povoljna, a crven (`--danger-bg` / `--danger`) kada je nepovoljna (`metrics.compare`).
+- Badge „Poboljšanje“ je zelen (`--success-bg` / `--success`) kada je promena povoljna, a crven (`--danger-bg` / `--danger`) kada je nepovoljna (`metrics.compare`). Bez promene je siv (`--bg-surface-muted` / `--text-muted`), bez strelice, npr. „0 %“ ili „0 pp“.
 
 ### 9.6. Detaljna analiza
 
 - Kartica preko cele širine, sa ikonom `tune` i naslovom „Detaljna analiza“.
-- Stavke iz `conclusions.detailed_analysis(result)` (faza 04, 4.5), razdvojene linijama. Svaka ima ikonu (`check_circle` zelena za `ok`, `warning` u `--warning` za `upozorenje`), **podebljan naslov**, crticu i opis.
+- Stavke iz `conclusions.detailed_analysis(result)` (faza 04, 4.5), razdvojene linijama, uključujući stavke za upozorenja iz `result.warnings`. Iste stavke ulaze i u PDF (9.8). Svaka ima ikonu (`check_circle` zelena za `ok`, `warning` u `--warning` za `upozorenje`), **podebljan naslov**, crticu i opis.
 
 ### 9.7. Zaključak
 

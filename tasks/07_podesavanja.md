@@ -57,7 +57,7 @@ Zaglavlje: „Podešavanja“ + podnaslov
   | Povećan broj poslova i kratki rokovi | `layers` / `stacks` | `--secondary` |
 
 - Izabrana opcija: zelena ivica `--optimized`, pozadina `--optimized-soft`, popunjen zeleni radio. Neizabrane opcije: pozadina `--bg-surface-muted`, ivica `--border`, prazan radio.
-- Cela kartica je klikabilna. Izbor postavlja predloženi period i skup poslova scenarija. Ako je korisnik ručno menjao poslove, pre zamene se traži potvrda (jednostavan `ui.dialog` sa „Da“ / „Ne“).
+- Cela kartica je klikabilna. Izbor postavlja `scenario_id`, predloženi period i skup poslova scenarija (`05_ui_osnova.md` §5.6). Ako je korisnik ručno menjao poslove (`jobs_modified`), pre zamene se traži potvrda (jednostavan `ui.dialog` sa „Da“ / „Ne“).
 
 ### 7.4. Lista AI poslova
 
@@ -76,7 +76,8 @@ Zaglavlje: „Podešavanja“ + podnaslov
 
 - Natpis na badge-u je pun naziv tipa iz UI specifikacije §12 (slika prikazuje „Trening“ i „Obrada“; nazivi se ujednačavaju po `00_plan.md` §1.9).
 - „+ Dodaj posao“ i izmena otvaraju isti jednostavan `ui.dialog` sa poljima: naziv, tip (padajuća lista), snaga (kW), trajanje (h), najranije pokretanje i rok (datum i sat unutar izabranog perioda), plus dugmad „Sačuvaj“ i „Otkaži“. Dijalog nije prikazan na slici, pa koristi standardne NiceGUI kontrole u stilu teme.
-- Validacija iz faze 01 (1.5) sa porukom kod polja. Neispravan posao se ne može sačuvati.
+- Novi posao automatski dobija ID u istom formatu kao u CSV-u: sledeći broj posle najvećeg dodeljenog od izbora scenarija (posle `AI-025` dolazi `AI-026`). Korisnik ga ne unosi. Brojač se čuva u `state`, pa se ID obrisanog posla ne koristi ponovo dok se ne izabere scenario.
+- Validacija funkcijom `validate_job` iz `simulation/data_loader.py` (faza 04, 4.3), sa porukom kod polja. Pravila se ne kopiraju u UI. Neispravan posao se ne može sačuvati.
 - Brisanje traži potvrdu.
 - U UI-ju se vreme prikazuje kao datum i vreme. Interno se čuva kao sat od početka perioda (`dolazak_h`, `rok_h`).
 
@@ -84,7 +85,7 @@ Zaglavlje: „Podešavanja“ + podnaslov
 
 - Veliko primarno dugme „▶ Pokreni simulaciju“, poravnato desno ispod liste poslova.
 - Tokom izvršavanja: disabled, spinner i tekst „Simulacija u toku...“.
-- Posle uspešne simulacije: prelazak na `/rezultati`. Kod greške: poruka (`ui.notify`, `negative`), korisnik ostaje na stranici.
+- Posle uspešne simulacije: prelazak na `/rezultati`, uz `ui.notify` tipa `warning` za svako upozorenje iz `result.warnings` (kao na Dashboard-u, `06_dashboard.md` §6.9). Kod greške: poruka (`ui.notify`, `negative`), korisnik ostaje na stranici.
 
 ---
 
