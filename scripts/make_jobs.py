@@ -9,10 +9,13 @@ fiksni seed, pa skripta uvek daje iste poslove. Vremena su u satima od početka 
 """
 
 import csv
-import math
 import random
 import sys
 from pathlib import Path
+
+# skripta se pokreće kao `python scripts/make_jobs.py`, pa koren projekta nije na sys.path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from simulation.data_loader import load_jobs  # jedino mesto validacije poslova
 
 JOBS_DIR = Path(__file__).resolve().parent.parent / "data" / "jobs"
 COLUMNS = ["id", "naziv", "tip", "snaga_kw", "trajanje_h", "dolazak_h", "rok_h"]
@@ -48,49 +51,6 @@ def generate(count, seed, slack_min, slack_max):
     return jobs
 
 
-def parse_field(row, key, cast, kind):
-    """Pretvara polje posla u broj (cast = float ili int); ako ne uspe, baca ValueError sa porukom."""
-    value = row[key]
-    try:
-        number = cast(value)
-    except (TypeError, ValueError):  # TypeError: polje nedostaje u redu (None)
-        number = None
-    if number is None or not math.isfinite(number):
-        raise ValueError(f"{key} mora biti {kind} (dobijeno '{value}')")
-    return number
-
-
-def validate(path):
-    """Vraća listu grešaka za skup poslova u CSV fajlu (prazna lista znači da je skup ispravan)."""
-    errors = []
-    with path.open(encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        if reader.fieldnames != COLUMNS:
-            return [f"kolone {reader.fieldnames}, očekivano {COLUMNS}"]
-        rows = list(reader)
-    ids = [row["id"] for row in rows]
-    if len(ids) != len(set(ids)):
-        errors.append("id poslova nisu jedinstveni")
-    for row in rows:
-        try:
-            power = parse_field(row, "snaga_kw", float, "broj")
-            duration, arrival, deadline = (parse_field(row, k, int, "ceo broj")
-                                           for k in ("trajanje_h", "dolazak_h", "rok_h"))
-        except ValueError as error:
-            errors.append(f"{row['id']}: {error}")
-            continue  # bez ispravnih brojeva ostale provere ovog posla nemaju smisla
-        checks = {
-            "tip nije trening/batch/evaluacija": row["tip"] in TYPES,
-            "snaga mora biti > 0": power > 0,
-            "trajanje mora biti ≥ 1": duration >= 1,
-            "dolazak mora biti ≥ 0": arrival >= 0,
-            "mora važiti dolazak + trajanje ≤ rok": arrival + duration <= deadline,
-            f"rok mora biti ≤ {PERIOD_H}": deadline <= PERIOD_H,
-        }
-        errors += [f"{row['id']}: {message}" for message, ok in checks.items() if not ok]
-    return errors
-
-
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")  # i poruke o greškama sadrže srpska slova i €
@@ -103,13 +63,17 @@ def main():
             writer = csv.DictWriter(f, fieldnames=COLUMNS)
             writer.writeheader()
             writer.writerows(jobs)
-        errors = validate(path)
-        ok = ok and not errors
+        try:
+            load_jobs(path, period_hours=PERIOD_H)
+            error = None
+        except ValueError as e:
+            error = e
+        ok = ok and error is None
         energy = sum(j["snaga_kw"] * j["trajanje_h"] for j in jobs)
         print(f"{path.name}: {len(jobs)} poslova, ukupno {energy} kWh, "
-              f"validacija: {'ispravno' if not errors else 'GREŠKE'}")
-        for error in errors:
-            print(f"  - {error}")
+              f"validacija: {'ispravno' if error is None else 'GREŠKE'}")
+        if error is not None:
+            print(error)
     return 0 if ok else 1
 
 
