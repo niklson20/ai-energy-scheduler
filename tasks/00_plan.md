@@ -87,6 +87,9 @@ PV(t)                = profil_po_kWp(t) × instalisana_snaga [kWp]
 
 Promena iskorišćenosti solara između dva rasporeda se izražava u **procentnim poenima (pp)**. Ostale promene se izražavaju u %.
 
+- Ako je vrednost naivnog rasporeda 0 (npr. trošak 0 € ili 0 nezavršenih poslova), procentualna promena se ne računa i prikazuje se kao „—“.
+- Ako se vrednosti dva rasporeda ne razlikuju, promena nije ni povoljna ni nepovoljna (neutralna oznaka).
+
 ### 1.5. Algoritmi
 
 **Naivni raspored:** svaki posao počinje u svom najranijem vremenu pokretanja. Limit mreže se **ignoriše**. Ako se limit probije, to se vidi u vršnoj snazi, a posao se ne broji kao nezavršen.

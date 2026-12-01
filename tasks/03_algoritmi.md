@@ -10,7 +10,7 @@
 
 ### 3.1. `naive_schedule(jobs) -> list[ScheduledJob]`
 
-- Svaki posao: `start_h = dolazak_h`, status `rasporeden`.
+- Svaki posao: `start_h = dolazak_h`, status `raspoređen`.
 - Limit mreže se **ne proverava**. Prekoračenja se vide kroz bilans (`limit_exceeded_hours`, `max_limit_excess_kw`).
 
 ### 3.2. `greedy_schedule(jobs, inputs, max_grid_kw) -> list[ScheduledJob]`

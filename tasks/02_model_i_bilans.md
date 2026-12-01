@@ -15,7 +15,7 @@ Jednostavne `dataclass` strukture, bez frameworka:
 - `Job`: `id, naziv, tip, snaga_kw, trajanje_h, dolazak_h, rok_h`.
 - `SimulationParams`: `datum_od, datum_do, max_grid_kw, pv_installed_mw, scenario_id, jobs` (period je opseg datuma, uključujući oba dana, kao na slikama).
 - `HourlyInputs`: vremenske oznake i nizovi `pv_kw, price_eur_per_kwh, co2_g_per_kwh, base_load_kw` iste dužine.
-- `ScheduledJob`: `job, start_h | None, status` (`rasporeden` / `neraspoređen`).
+- `ScheduledJob`: `job, start_h | None, status` (`raspoređen` / `neraspoređen`).
 - `HourlyBalance`: nizovi `load_kw, pv_kw, solar_used_kw, grid_kw, cost_eur, co2_g` i oznaka prekoračenja limita po satu.
 - `Metrics`: `total_cost_eur, solar_utilization_pct | None, total_co2_kg, peak_grid_kw, unscheduled_count, limit_exceeded_hours, max_limit_excess_kw`.
 - `ScheduleResult`: `algorithm, scheduled_jobs, balance, metrics`.
@@ -42,7 +42,7 @@ Korisnik može izabrati bilo koji period iz `simulation_data.csv` (vidi `data/RE
 - **Cena 0.** U 15 sati 2023. cena je tačno 0 €/kWh (realni podaci, nema negativnih cena). To je ispravna vrednost, a ne nedostajući podatak:
   - ne proveravati podatke sa `if not cena` niti tretirati 0 kao prazno polje;
   - ne deliti cenom;
-  - ukupan trošak naivnog rasporeda teoretski može biti 0 €, pa procentualna promena troška u `compare` ne sme da izazove deljenje nulom. Način prikaza u tom slučaju dogovoriti sa autorom.
+  - ukupan trošak naivnog rasporeda teoretski može biti 0 €, pa procentualna promena troška u `compare` ne sme da izazove deljenje nulom. U tom slučaju se procenat ne računa (`None`), a prikazuje se kao „—“ (`00_plan.md` §1.4).
 - Testovi u 2.5 treba da pokriju po jedan primer za dan sa 23 sata, dan sa 25 sati i sat sa cenom 0.
 
 ### 2.3. `simulation/balance.py`
