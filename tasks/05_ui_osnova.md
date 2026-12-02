@@ -73,7 +73,7 @@ Običan Python modul (bez state-management biblioteka), jedna instanca za aplika
 - What-if analiza nema posebno stanje: radi se kroz `params` i ponovno pokretanje (`00_plan.md` §1.7, §1.9).
 - `last_result: SimulationResult | None` i `status`.
 - Početno stanje pri pokretanju aplikacije: izabran je scenario `visok_solar`, kao na slikama Dashboard-a i Podešavanja. Period je predloženi period scenarija, limit mreže i instalisana solarna snaga su podrazumevane vrednosti iz OP-6 (`DEFAULT_MAX_GRID_KW`, `DEFAULT_PV_INSTALLED_KW`), `daily_jobs` je dnevni skup scenarija, a `params.jobs` se pravi funkcijom `jobs_for_period`; `jobs_modified = False`. Simulacija se ne pokreće sama: `last_result` je `None`, status je „Spremna za simulaciju“, a stranice prikazuju prazno stanje (UI specifikacija §18).
-- `run(params)`: postavlja status „u toku“ i poziva `simulation.runner.run_simulation`. Kod uspeha menja `last_result`, a kod greške **zadržava** prethodni rezultat i čuva poruku greške (UI specifikacija §18). Upozorenja su u `last_result.warnings` (faza 04, 4.3).
+- `run()`: bez argumenta, uvek pokreće simulaciju sa trenutnim `state.params` (jedna instanca za celu aplikaciju; stranice samo menjaju `params` i pozivaju `run()`). Postavlja status „u toku“ i poziva `simulation.runner.run_simulation`. Kod uspeha menja `last_result`, a kod greške **zadržava** prethodni rezultat i čuva poruku greške (UI specifikacija §18). Upozorenja su u `last_result.warnings` (faza 04, 4.3).
 - Zaštita od dvostrukog pokretanja dok simulacija traje.
 - Simulaciju pokretati van UI petlje (npr. `run.io_bound` / `run.cpu_bound` u NiceGUI), kako bi spinner radio.
 
@@ -90,7 +90,7 @@ Običan Python modul (bez state-management biblioteka), jedna instanca za aplika
 | `kpi_card(...)` | Dashboard, Rezultati | svetla obojena pozadina po metrici, ikona levo, naziv, vrednost (24 px / 700, tabularni brojevi), opcioni red poređenja ispod; varijanta sa poređenjem i bez njega |
 | `charts.energy_balance(result)` | Dashboard, Rezultati | ECharts linijski grafikon sa tri serije, legenda gore, blago popunjena površina ispod linija, osa Y „Snaga (kW)“ |
 | `charts.price(result)` | Dashboard, Rezultati | linijski grafikon cene sa tačkama, osa Y „Cena (€/kWh)“ |
-| `gantt(result)` | Dashboard, Rezultati | redovi po poslu, vremenska osa gore, traka sa tekstom „HH:MM – HH:MM“ unutar trake |
+| `gantt(result)` | Dashboard, Rezultati | redovi po poslu, vremenska osa gore, traka sa tekstom „HH:MM – HH:MM“ unutar trake; ako tekst ne staje, stoji pored trake (`06_dashboard.md` §6.6) |
 | `charts.comparison(result)` | Dashboard, Rezultati | grupisani stubičasti grafikon Naivni/Greedy sa vrednostima iznad stubića |
 | `job_type_badge(tip)` | Podešavanja | badge sa ikonom i nazivom tipa posla |
 | `empty_state()` | Dashboard, Rezultati, Izveštaj | „Još uvek nema rezultata simulacije.“ i opis iz UI specifikacije §18 |

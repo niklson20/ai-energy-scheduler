@@ -77,7 +77,7 @@ Strelica i boja promene dolaze iz `metrics.compare`: zelena ako je promena povol
 
 - Ikona `calendar_month`, naslov „Raspored AI poslova (Gantov dijagram)“.
 - Vremenska osa **gore** (00:00, 04:00, … 24:00, `00_plan.md` §1.9), vertikalne linije mreže.
-- Levo nazivi poslova, desno trake u boji tipa posla (`00_plan.md` §1.9), sa tekstom „HH:MM – HH:MM“ unutar trake.
+- Levo nazivi poslova, desno trake u boji tipa posla (`00_plan.md` §1.9), sa tekstom „HH:MM – HH:MM“ unutar trake. Ako tekst ne staje u traku (kratak posao), prikazuje se ceo, sivom bojom, odmah desno od trake, a kod trake pri kraju ose levo od nje, kako ne bi izašao iz kartice (odluka autora).
 - Neraspoređen posao: red sa crvenom oznakom i tekstom „Neraspoređen“ umesto trake.
 - Tooltip po UI specifikaciji §12. Pozicije traka isključivo iz `SimulationResult` (Greedy).
 - Ako ima više poslova nego što staje u visinu kartice, kartica ima unutrašnji vertikalni skrol.
