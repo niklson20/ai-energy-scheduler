@@ -21,12 +21,17 @@ Nazivi i opisi su iz `00_plan.md` §1.6.
 | `mnogo_poslova` | datum iz OP-3 | `data/jobs/povecan_kratki_rokovi.csv` |
 
 - `get_scenario(id)` vraća naziv, opis, predloženi period (od–do) i listu poslova.
-- Podrazumevani `max_grid_kw` i `pv_installed_mw`: **OP-6**.
+- Podrazumevani `max_grid_kw = 1000` (kW) i `pv_installed_mw = 1.5` (MW), isti za sva tri scenarija (**OP-6**, `00_plan.md` §4).
 
 ### 4.2. Više dana (OP-4)
 
-- Pre implementacije pitati autora kako se poslovi definišu za period duži od jednog dana.
-- Dok se ne odluči, `run_simulation` za period duži od jednog dana koristi poslove tačno onakve kakvi su prosleđeni. Validacija proverava `rok_h ≤ broj sati perioda`, odnosno broj redova u izdvojenom periodu (`len(inputs.timestamps)`), a ne `24 × broj dana`, jer dani prelaska na letnje i zimsko vreme imaju 23 i 25 sati (faza 02, 2.2.1).
+- **Odluka (OP-4):** dnevni skup poslova se ponavlja svakog dana perioda. Svaki dan dobija svoju kopiju poslova sa istim satima dolaska i roka u okviru tog dana. Primer: AI-001 (dolazak 3, rok 12) za period 13.06.–14.06.2023 postaje jedan posao 13.06. od 03:00 do roka 12:00 i jedan 14.06. od 03:00 do roka 12:00. Osnovni skup za 2 dana daje 50 poslova.
+- Pre implementacije pitati autora za detalje koje odluka ne pokriva (ne izmišljati):
+  - format ID-a kopija (ID mora ostati jedinstven);
+  - kako se kopija smešta u dan sa 23 ili 25 sati (prelazak na letnje i zimsko vreme);
+  - šta se dešava sa ručno izmenjenim poslovima kada korisnik posle toga promeni period;
+  - kako Podešavanja prikazuju dugu listu kopija (faza 07, `07_podesavanja.md` §7.4).
+- Validacija proverava `rok_h ≤ broj sati perioda`, odnosno broj redova u izdvojenom periodu (`len(inputs.timestamps)`), a ne `24 × broj dana`, jer dani prelaska na letnje i zimsko vreme imaju 23 i 25 sati (faza 02, 2.2.1).
 - Posao čiji je rok posle kraja perioda daje **jasnu grešku**, npr. „Posao AI-003: rok (24. sat) je posle kraja perioda od 23 sata.“ To se dešava sa poslovima scenarija na dan 26. 3. 2023, koji ima 23 sata. Rok se ne skraćuje automatski i poslovi se ne menjaju. Korisnik menja period ili posao.
 
 ### 4.3. `simulation/runner.py`

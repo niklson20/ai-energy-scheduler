@@ -39,7 +39,7 @@ Zaglavlje: „Podešavanja“ + podnaslov
 
   | Ikona | Labela | Kontrola |
   |---|---|---|
-  | `calendar_month` | Period simulacije | izbor opsega datuma, prikaz „24.06.2025 – 25.06.2025“, strelica desno |
+  | `calendar_month` | Period simulacije | izbor opsega datuma, prikaz „24.06.2025 – 25.06.2025“, strelica desno; dozvoljeni samo datumi iz dostupnih podataka; ispod kontrole mali sivi natpis „Dostupni podaci: 2023.“ (`00_plan.md` §1.9) |
   | `bolt` | Maksimalna snaga iz mreže | numeričko polje + sufiks „kW“ |
   | `solar_power` | Instalisana solarna snaga | numeričko polje + sufiks „MW“ |
 

@@ -40,7 +40,7 @@ Pet **zasebnih** belih kartica iste visine u jednom redu. Svaka ima ikonu i labe
 
 | # | Ikona | Labela | Kontrola |
 |---|---|---|---|
-| 1 | `calendar_month` | Period simulacije | izbor opsega datuma (prikaz „24.06.2025 – 25.06.2025“ sa ikonom kalendara levo i strelicom desno); dozvoljeni samo datumi iz dostupnih podataka |
+| 1 | `calendar_month` | Period simulacije | izbor opsega datuma (prikaz „24.06.2025 – 25.06.2025“ sa ikonom kalendara levo i strelicom desno); dozvoljeni samo datumi iz dostupnih podataka; ispod kontrole mali sivi natpis „Dostupni podaci: 2023.“ (`00_plan.md` §1.9) |
 | 2 | `bolt` | Maks. snaga iz mreže | numeričko polje sa sufiksom „kW“ u sivom delu desno |
 | 3 | `solar_power` | Instalisana solarna snaga | numeričko polje sa sufiksom „MW“ |
 | 4 | `science` | Scenario | padajuća lista sa tri scenarija (`00_plan.md` §1.6); izbor postavlja predloženi period i skup poslova scenarija, isto kao na Podešavanjima (`07_podesavanja.md` §7.3, uključujući potvrdu ako su poslovi ručno menjani) |
