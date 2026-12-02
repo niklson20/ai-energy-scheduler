@@ -53,7 +53,7 @@ Dimenzije su po UI specifikaciji §6: širina 190 px, fiksiran, 100vh.
 
 - Levo: naslov (H1, 28 px / 700) i opcioni podnaslov (13–16 px, `--text-secondary`).
 - Desno: opcioni sadržaj koji stranica prosleđuje (badge statusa, zupčanik, dugme). Šta je desno na kojoj stranici definiše faza te stranice, prema slici.
-- Badge statusa: tekstovi i boje iz UI specifikacije §7 („Spremna za simulaciju“, „Simulacija u toku...“, „Simulacija završena“, „Greška simulacije“), sa tačkom u boji ispred teksta, kao na slikama.
+- Badge statusa: tekstovi i boje iz UI specifikacije §7 („Spremna za simulaciju“, „Simulacija u toku...“, „Simulacija završena“, „Greška simulacije“), sa tačkom u boji ispred teksta, kao na slikama. „Spremna za simulaciju“ je zelen badge (`--success` na `--success-bg`), kao na slici Dashboard-a (`00_plan.md` §1.9). „Simulacija u toku...“ je plav, „Simulacija završena“ zelen, a „Greška simulacije“ crven.
 
 ### 5.5. Layout i rutiranje — `app/layout.py`
 
@@ -72,6 +72,7 @@ Običan Python modul (bez state-management biblioteka), jedna instanca za aplika
 - `jobs_modified`: da li su poslovi ručno menjani posle izbora scenarija (dodavanje, izmena, brisanje). Koristi se za potvrdu pre zamene poslova pri izboru scenarija (`07_podesavanja.md` §7.3) i pri promeni perioda (`07_podesavanja.md` §7.2): na „Da“ se prave nove kopije iz `daily_jobs`, na „Ne“ period i poslovi ostaju nepromenjeni.
 - What-if analiza nema posebno stanje: radi se kroz `params` i ponovno pokretanje (`00_plan.md` §1.7, §1.9).
 - `last_result: SimulationResult | None` i `status`.
+- Početno stanje pri pokretanju aplikacije: izabran je scenario `visok_solar`, kao na slikama Dashboard-a i Podešavanja. Period je predloženi period scenarija, limit mreže i instalisana solarna snaga su podrazumevane vrednosti iz OP-6 (`DEFAULT_MAX_GRID_KW`, `DEFAULT_PV_INSTALLED_KW`), `daily_jobs` je dnevni skup scenarija, a `params.jobs` se pravi funkcijom `jobs_for_period`; `jobs_modified = False`. Simulacija se ne pokreće sama: `last_result` je `None`, status je „Spremna za simulaciju“, a stranice prikazuju prazno stanje (UI specifikacija §18).
 - `run(params)`: postavlja status „u toku“ i poziva `simulation.runner.run_simulation`. Kod uspeha menja `last_result`, a kod greške **zadržava** prethodni rezultat i čuva poruku greške (UI specifikacija §18). Upozorenja su u `last_result.warnings` (faza 04, 4.3).
 - Zaštita od dvostrukog pokretanja dok simulacija traje.
 - Simulaciju pokretati van UI petlje (npr. `run.io_bound` / `run.cpu_bound` u NiceGUI), kako bi spinner radio.
