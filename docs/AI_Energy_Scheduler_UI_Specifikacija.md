@@ -436,7 +436,7 @@ Prikazati jednu belu karticu sa pet kontrola u horizontalnom redu:
 |---|---|---|
 | Period | izbor datuma ili opsega | datum |
 | Maksimalna snaga mreže | numeric input | kW |
-| Instalisana solarna snaga | numeric input | MW |
+| Instalisana solarna snaga | numeric input | kW |
 | Scenario | dropdown | jedan od tri scenarija |
 | Pokretanje | primary button | Pokreni simulaciju |
 
@@ -629,7 +629,7 @@ Namena: promena ključnih parametara i ponovno pokretanje simulacije.
 
 Kontrole:
 
-- Instalisana solarna snaga (MW).
+- Instalisana solarna snaga (kW).
 - Maksimalna snaga preuzimanja iz mreže (kW).
 
 Za svaku kontrolu koristiti:
@@ -811,7 +811,7 @@ Koristiti srpski format prikaza:
 | Trošak | `412,50 €` |
 | Energija | `1.250,5 kWh` |
 | Snaga | `930 kW` |
-| Solarni kapacitet | `1,5 MW` |
+| Solarni kapacitet | `1.500 kW` |
 | CO₂ | `842,3 kg` |
 | Procenat | `87,6 %` |
 | Cena energije | `0,15 €/kWh` |
@@ -821,7 +821,7 @@ Koristiti srpski format prikaza:
 - Separator hiljada: razmak ili tačka, dosledno u celoj aplikaciji; za srpski prikaz koristiti tačku u primerima iz ove specifikacije.
 - Vreme: 24-časovni format.
 - Jedinice prikazivati uz vrednosti.
-- Ne mešati kW i MW bez jasne oznake.
+- Snagu uvek prikazivati u kW, uključujući instalisanu solarnu snagu; ne koristiti MW.
 
 ---
 

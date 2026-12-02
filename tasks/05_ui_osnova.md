@@ -67,7 +67,9 @@ Običan Python modul (bez state-management biblioteka), jedna instanca za aplika
 
 - `params`: trenutni parametri (period od–do, limit mreže, PV snaga, scenario, lista poslova). Dele ih Dashboard i Podešavanja, a svaka izmena odmah se upisuje u `params` (nema dugmeta „Sačuvaj“).
 - Izbor scenarija postavlja `params.scenario_id`, predloženi period i skup poslova. **Svaka** kasnija izmena (poslovi, period, limit mreže ili PV snaga) postavlja `params.scenario_id = None`, što Izveštaj prikazuje kao „Prilagođeno“ (`09_izvestaj.md` §9.2). Novi izbor scenarija ponovo postavlja `scenario_id`.
-- `jobs_modified`: da li su poslovi ručno menjani posle izbora scenarija (dodavanje, izmena, brisanje). Koristi se za potvrdu pre zamene poslova pri izboru scenarija (`07_podesavanja.md` §7.3).
+- `daily_jobs`: dnevni skup poslova poslednjeg izabranog scenarija (`get_scenario(id)["jobs"]`). Ostaje isti i kada se `scenario_id` posle izmena postavi na `None`.
+- `params.jobs` je cela lista poslova za izabrani period: `simulation.scenarios.jobs_for_period(daily_jobs, datum_od, datum_do)` (OP-4, `04_scenariji_i_runner.md` §4.2). Pravi se pri izboru scenarija i pri svakoj promeni perioda, na Dashboard-u i na Podešavanjima.
+- `jobs_modified`: da li su poslovi ručno menjani posle izbora scenarija (dodavanje, izmena, brisanje). Koristi se za potvrdu pre zamene poslova pri izboru scenarija (`07_podesavanja.md` §7.3) i pri promeni perioda (`07_podesavanja.md` §7.2): na „Da“ se prave nove kopije iz `daily_jobs`, na „Ne“ period i poslovi ostaju nepromenjeni.
 - What-if analiza nema posebno stanje: radi se kroz `params` i ponovno pokretanje (`00_plan.md` §1.7, §1.9).
 - `last_result: SimulationResult | None` i `status`.
 - `run(params)`: postavlja status „u toku“ i poziva `simulation.runner.run_simulation`. Kod uspeha menja `last_result`, a kod greške **zadržava** prethodni rezultat i čuva poruku greške (UI specifikacija §18). Upozorenja su u `last_result.warnings` (faza 04, 4.3).
@@ -76,8 +78,8 @@ Običan Python modul (bez state-management biblioteka), jedna instanca za aplika
 
 ### 5.7. Formatiranje
 
-- UI koristi funkcije iz `simulation/formatting.py` (faza 04, 4.5): `fmt_eur`, `fmt_kwh`, `fmt_kw`, `fmt_mw`, `fmt_kg`, `fmt_pct`, `fmt_pp`, `fmt_price`, `fmt_time`, `fmt_datetime`, `fmt_period`.
-- Srpski format (UI specifikacija §19): decimalni zarez, tačka za hiljade, 24-časovno vreme, `dd.mm.gggg`, jedinica uvek uz vrednost.
+- UI koristi funkcije iz `simulation/formatting.py` (faza 04, 4.5): `fmt_eur`, `fmt_kwh`, `fmt_kw`, `fmt_kg`, `fmt_pct`, `fmt_pp`, `fmt_price`, `fmt_time`, `fmt_datetime`, `fmt_period`.
+- Srpski format (UI specifikacija §19): decimalni zarez, tačka za hiljade, 24-časovno vreme, `dd.mm.gggg`, jedinica uvek uz vrednost. Snaga je uvek u kW, i instalisana solarna snaga (`00_plan.md` §1.9).
 
 ### 5.8. Zajedničke komponente (ponavljaju se na više slika)
 

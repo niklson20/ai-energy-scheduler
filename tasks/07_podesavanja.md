@@ -41,9 +41,10 @@ Zaglavlje: „Podešavanja“ + podnaslov
   |---|---|---|
   | `calendar_month` | Period simulacije | izbor opsega datuma, prikaz „24.06.2025 – 25.06.2025“, strelica desno; dozvoljeni samo datumi iz dostupnih podataka; ispod kontrole mali sivi natpis „Dostupni podaci: 2023.“ (`00_plan.md` §1.9) |
   | `bolt` | Maksimalna snaga iz mreže | numeričko polje + sufiks „kW“ |
-  | `solar_power` | Instalisana solarna snaga | numeričko polje + sufiks „MW“ |
+  | `solar_power` | Instalisana solarna snaga | numeričko polje + sufiks „kW“ (`00_plan.md` §1.9) |
 
 - Iste kontrole i validacija kao na Dashboard-u (`form_controls.py`). Vrednosti se odmah upisuju u `state.params`.
+- Promena perioda pravi novu listu poslova funkcijom `simulation.scenarios.jobs_for_period` iz dnevnog skupa poslednjeg izabranog scenarija (OP-4, `04_scenariji_i_runner.md` §4.2). Ako je korisnik ručno menjao poslove (`jobs_modified`), pre toga se traži potvrda istim dijalogom kao u 7.3; na „Ne“ period ostaje nepromenjen.
 
 ### 7.3. Izbor scenarija
 
@@ -57,12 +58,12 @@ Zaglavlje: „Podešavanja“ + podnaslov
   | Povećan broj poslova i kratki rokovi | `layers` / `stacks` | `--secondary` |
 
 - Izabrana opcija: zelena ivica `--optimized`, pozadina `--optimized-soft`, popunjen zeleni radio. Neizabrane opcije: pozadina `--bg-surface-muted`, ivica `--border`, prazan radio.
-- Cela kartica je klikabilna. Izbor postavlja `scenario_id`, predloženi period i skup poslova scenarija (`05_ui_osnova.md` §5.6). Ako je korisnik ručno menjao poslove (`jobs_modified`), pre zamene se traži potvrda (jednostavan `ui.dialog` sa „Da“ / „Ne“).
+- Cela kartica je klikabilna. Izbor postavlja `scenario_id`, predloženi period i skup poslova scenarija (`05_ui_osnova.md` §5.6). Dnevni skup scenarija se čuva u `state`, jer se iz njega prave kopije pri kasnijoj promeni perioda (7.2). Ako je korisnik ručno menjao poslove (`jobs_modified`), pre zamene se traži potvrda (jednostavan `ui.dialog` sa „Da“ / „Ne“).
 
 ### 7.4. Lista AI poslova
 
 - Kartica sa ikonom `layers` i naslovom „Lista AI poslova“. Desno u istom redu je outline dugme „+ Dodaj posao“.
-- Tabela (stil iz UI specifikacije §17: svetlo zaglavlje `--bg-surface-muted`, horizontalne linije, bez vertikalnih):
+- Tabela (stil iz UI specifikacije §17: svetlo zaglavlje `--bg-surface-muted`, horizontalne linije, bez vertikalnih) prikazuje sve poslove perioda, uključujući kopije za svaki dan (OP-4, `04_scenariji_i_runner.md` §4.2). Redovi su sortirani po najranijem pokretanju. Tabela ima fiksnu visinu i skroluje se unutar kartice, bez paginacije i filtera.
 
   | Kolona | Sadržaj |
   |---|---|
@@ -76,8 +77,9 @@ Zaglavlje: „Podešavanja“ + podnaslov
 
 - Natpis na badge-u je pun naziv tipa iz UI specifikacije §12 (slika prikazuje „Trening“ i „Obrada“; nazivi se ujednačavaju po `00_plan.md` §1.9).
 - „+ Dodaj posao“ i izmena otvaraju isti jednostavan `ui.dialog` sa poljima: naziv, tip (padajuća lista), snaga (kW), trajanje (h), najranije pokretanje i rok (datum i sat unutar izabranog perioda), plus dugmad „Sačuvaj“ i „Otkaži“. Dijalog nije prikazan na slici, pa koristi standardne NiceGUI kontrole u stilu teme.
-- Novi posao automatski dobija ID u istom formatu kao u CSV-u: sledeći broj posle najvećeg dodeljenog od izbora scenarija (posle `AI-025` dolazi `AI-026`). Korisnik ga ne unosi. Brojač se čuva u `state`, pa se ID obrisanog posla ne koristi ponovo dok se ne izabere scenario.
+- Novi posao automatski dobija ID u istom formatu kao u CSV-u: sledeći broj posle najvećeg dodeljenog od izbora scenarija (posle `AI-025` dolazi `AI-026`). Sufiks dana kod kopija (`AI-001-2`) se ne računa u broj, pa i za period od više dana posle `AI-025` dolazi `AI-026`. Korisnik ga ne unosi. Brojač se čuva u `state`, pa se ID obrisanog posla ne koristi ponovo dok se ne izabere scenario.
 - Validacija funkcijom `validate_job` iz `simulation/data_loader.py` (faza 04, 4.3), sa porukom kod polja. Pravila se ne kopiraju u UI. Neispravan posao se ne može sačuvati.
+- Sati su uvek celi brojevi, jer simulacija radi sa korakom od 1 sata (`00_plan.md` §1.2). Polje za trajanje dozvoljava samo cele brojeve, a izbor vremena za najranije pokretanje i rok nudi samo pune sate (bez minuta). Dijalog predaje `trajanje_h`, `dolazak_h` i `rok_h` kao `int`, jer `validate_job` odbija decimalne vrednosti, i one kao `24.0` (NiceGUI polje za broj vraća `float`).
 - Brisanje traži potvrdu.
 - U UI-ju se vreme prikazuje kao datum i vreme. Interno se čuva kao sat od početka perioda (`dolazak_h`, `rok_h`).
 

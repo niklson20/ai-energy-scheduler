@@ -13,7 +13,7 @@
 Jednostavne `dataclass` strukture, bez frameworka:
 
 - `Job`: `id, naziv, tip, snaga_kw, trajanje_h, dolazak_h, rok_h`.
-- `SimulationParams`: `datum_od, datum_do, max_grid_kw, pv_installed_mw, scenario_id, jobs` (period je opseg datuma, uključujući oba dana, kao na slikama).
+- `SimulationParams`: `datum_od, datum_do, max_grid_kw, pv_installed_kw, scenario_id, jobs` (period je opseg datuma, uključujući oba dana, kao na slikama).
 - `HourlyInputs`: vremenske oznake i nizovi `pv_kw, price_eur_per_kwh, co2_g_per_kwh, base_load_kw` iste dužine.
 - `ScheduledJob`: `job, start_h | None, status` (`raspoređen` / `neraspoređen`).
 - `HourlyBalance`: nizovi `load_kw, pv_kw, solar_used_kw, grid_kw, cost_eur, co2_g` i oznaka prekoračenja limita po satu.
@@ -23,10 +23,10 @@ Jednostavne `dataclass` strukture, bez frameworka:
 
 ### 2.2. `simulation/data_loader.py`
 
-- `load_inputs(datum_od, datum_do, pv_installed_mw) -> HourlyInputs`
+- `load_inputs(datum_od, datum_do, pv_installed_kw) -> HourlyInputs`
   - čita `data/processed/simulation_data.csv` i `base_load_profile.csv`;
   - izdvaja sate perioda;
-  - računa `pv_kw = pv_kw_per_kwp × pv_installed_mw × 1000`.
+  - računa `pv_kw = pv_kw_per_kwp × pv_installed_kw` (instalisana snaga u kW, odnosno kWp; `00_plan.md` §1.9).
 - `load_jobs(path) -> list[Job]` sa validacijom iz faze 01 (1.5).
 - Jasne greške na srpskom (npr. period van dostupnih podataka, neispravan posao). UI ih kasnije prikazuje bez traceback-a (UI specifikacija §18).
 

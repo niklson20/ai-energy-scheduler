@@ -20,17 +20,19 @@ Nazivi i opisi su iz `00_plan.md` §1.6.
 | `nizak_solar` | datum iz OP-3 | `data/jobs/osnovni.csv` |
 | `mnogo_poslova` | datum iz OP-3 | `data/jobs/povecan_kratki_rokovi.csv` |
 
-- `get_scenario(id)` vraća naziv, opis, predloženi period (od–do) i listu poslova.
-- Podrazumevani `max_grid_kw = 1000` (kW) i `pv_installed_mw = 1.5` (MW), isti za sva tri scenarija (**OP-6**, `00_plan.md` §4).
+- `get_scenario(id)` vraća naziv, opis, predloženi period (od–do) i listu poslova (dnevni skup; predloženi period je jedan dan).
+- `jobs_for_period(daily_jobs, datum_od, datum_do)` pravi listu poslova za izabrani period ponavljanjem dnevnog skupa (4.2).
+- Podrazumevani `max_grid_kw = 1000` (kW) i `pv_installed_kw = 1500` (kW), isti za sva tri scenarija (**OP-6**, `00_plan.md` §4).
 
 ### 4.2. Više dana (OP-4)
 
 - **Odluka (OP-4):** dnevni skup poslova se ponavlja svakog dana perioda. Svaki dan dobija svoju kopiju poslova sa istim satima dolaska i roka u okviru tog dana. Primer: AI-001 (dolazak 3, rok 12) za period 13.06.–14.06.2023 postaje jedan posao 13.06. od 03:00 do roka 12:00 i jedan 14.06. od 03:00 do roka 12:00. Osnovni skup za 2 dana daje 50 poslova.
-- Pre implementacije pitati autora za detalje koje odluka ne pokriva (ne izmišljati):
-  - format ID-a kopija (ID mora ostati jedinstven);
-  - kako se kopija smešta u dan sa 23 ili 25 sati (prelazak na letnje i zimsko vreme);
-  - šta se dešava sa ručno izmenjenim poslovima kada korisnik posle toga promeni period;
-  - kako Podešavanja prikazuju dugu listu kopija (faza 07, `07_podesavanja.md` §7.4).
+- Detalji odluke (dogovoreni sa autorom):
+  - **Gde se prave kopije:** funkcija `jobs_for_period` u `simulation/scenarios.py` (4.1). UI je poziva pri izboru scenarija i pri promeni perioda, pa je u `SimulationParams.jobs` cela lista poslova za period (sati od početka perioda). `run_simulation` radi nad `params.jobs` bez izmena.
+  - **ID kopija:** prvi dan zadržava originalni ID, a kopije za sledeće dane dobijaju sufiks dana: `AI-001`, `AI-001-2`, `AI-001-3` … Naziv kopije je isti kao kod originala. Jednodnevni period ostaje neizmenjen.
+  - **Dani sa 23 i 25 sati:** kopija za dan k ima dolazak i rok pomerene za broj sati (redova) svih prethodnih dana. Na danu sa 25 sati rok 24 pada u 23:00 (faza 02, 2.2.1). Provera je samo `rok_h ≤ broj sati perioda` (ispod): jednodnevni period 26. 3. 2023. daje grešku za poslove sa rokom 24, a ako je 26. 3. usred perioda, rok 24 kopije za taj dan pada u 01:00 sledećeg dana.
+  - **Promena perioda posle ručne izmene poslova:** promena perioda pravi nove kopije iz dnevnog skupa poslednjeg izabranog scenarija. Ako je `jobs_modified`, pre toga se traži potvrda istim dijalogom kao pri izboru scenarija (`07_podesavanja.md` §7.3); na „Ne“ period se ne menja. Bez ručnih izmena kopije se prave bez pitanja.
+  - **Duga lista kopija na Podešavanjima:** jedna tabela sa svim poslovima perioda, sortirana po najranijem pokretanju, fiksne visine sa skrolom unutar kartice (`07_podesavanja.md` §7.4).
 - Validacija proverava `rok_h ≤ broj sati perioda`, odnosno broj redova u izdvojenom periodu (`len(inputs.timestamps)`), a ne `24 × broj dana`, jer dani prelaska na letnje i zimsko vreme imaju 23 i 25 sati (faza 02, 2.2.1).
 - Posao čiji je rok posle kraja perioda daje **jasnu grešku**, npr. „Posao AI-003: rok (24. sat) je posle kraja perioda od 23 sata.“ To se dešava sa poslovima scenarija na dan 26. 3. 2023, koji ima 23 sata. Rok se ne skraćuje automatski i poslovi se ne menjaju. Korisnik menja period ili posao.
 
@@ -38,7 +40,7 @@ Nazivi i opisi su iz `00_plan.md` §1.6.
 
 ```python
 def run_simulation(params: SimulationParams) -> SimulationResult:
-    inputs = load_inputs(params.datum_od, params.datum_do, params.pv_installed_mw)
+    inputs = load_inputs(params.datum_od, params.datum_do, params.pv_installed_kw)
     validate(params, inputs)                 # poslovi u periodu, pozitivne vrednosti
     naive  = build_result("naive",  naive_schedule(params.jobs), inputs, params)
     greedy = build_result("greedy", greedy_schedule(params.jobs, inputs, params.max_grid_kw), inputs, params)
@@ -73,11 +75,20 @@ Tekstove koje prikazuju Dashboard (kartica Zaključak) i Izveštaj (Detaljna ana
 | Vršna snaga | greedy < naivni | **Smanjenje vršne snage iz mreže** — vršna snaga je smanjena za {x} (sa {naivni} na {greedy}). |
 | | inače | **Vršna snaga iz mreže nije smanjena** — {naivni} kod naivnog i {greedy} kod Greedy rasporeda. |
 | Poslovi | 0 nezavršenih | **Svi poslovi završeni u roku** — 0 nezavršenih poslova, uz poštovanje svih definisanih rokova. |
-| | N > 0 | **Nezavršeni poslovi: {N}** — za njih nije pronađen termin u roku ispod maksimalne snage iz mreže. Deo razlike u trošku i emisiji potiče od {N} nepokrenutih poslova ({X kWh}). |
+| | N > 0 | **Nezavršeni poslovi: {N}** — za njih nije pronađen termin u roku ispod maksimalne snage iz mreže. Naivni raspored plaća i ove poslove ({X kWh}), pa razlika u trošku i emisiji nije ušteda za isti obavljeni posao (OP-7). |
 | Limit mreže | naivni ima `limit_exceeded_hours > 0` | status `upozorenje`, **Naivni raspored probija limit mreže** — u {N} sati, najviše za {X kW}; Greedy raspored poštuje limit. Ako naivni ne probija limit, ove stavke nema. |
 | Upozorenja | za svako upozorenje iz `result.warnings` | status `upozorenje`, **Upozorenje** — tekst upozorenja (npr. „osnovna potrošnja probija limit mreže u N sati“). Bez upozorenja nema ni ove stavke. |
 
-`conclusion(result) -> str`: jedna do dve rečenice. Nabraja koji pokazatelji su se poboljšali, sa stvarnim procentima (trošak, CO₂, iskorišćenost solara), a zatim one koji su se pogoršali, ako ih ima, i broj nezavršenih poslova. Ako ima nezavršenih poslova, zaključak dodaje rečenicu „Deo razlike u trošku i emisiji potiče od {N} nepokrenutih poslova ({X kWh}).“ ({X} = Σ snaga × trajanje nezavršenih poslova), da ušteda ne bi izgledala veća nego što jeste (`00_plan.md` §1.4). Obrazac za povoljan slučaj (Dashboard slika): „Greedy raspored omogućava uštedu od {x} u troškovima energije i smanjenje emisije CO₂ za {y}.“ Bez unapred upisanih brojeva (UI specifikacija §15).
+Status stavki Solar i Vršna snaga u slučaju „inače“ (odluka autora posle provere faze 04):
+
+- Ako su vrednosti dva rasporeda **jednake** (neutralna promena, `00_plan.md` §1.4), status je `ok`, a tekst ostaje isti. Primer: scenario „Dan sa smanjenim solarnim prinosom“ ima iskorišćenost solara 100 % u oba rasporeda, jer osnovna potrošnja u svakom satu troši svu solarnu proizvodnju. To je najbolji mogući ishod, a ne problem.
+- Ako je Greedy **lošiji** od naivnog rasporeda (manja iskorišćenost solara ili veća vršna snaga), status je `upozorenje`.
+- Stavka **Nema solarne proizvodnje** (Σ PV = 0) ima status `upozorenje`. Bez solarne proizvodnje iskorišćenost solara nema vrednost („—“), a realni podaci za 2023. nemaju dan bez PV, pa se to dešava samo kada je instalisana solarna snaga 0 kW, što je verovatno greška pri unosu.
+
+`conclusion(result) -> str`: jedna do dve rečenice, sa stvarnim procentima (trošak, CO₂, iskorišćenost solara). Bez unapred upisanih brojeva (UI specifikacija §15). Oblik zavisi od toga da li je Greedy pokrenuo sve poslove:
+
+- **Svi poslovi pokrenuti:** nabraja koji pokazatelji su se poboljšali, a zatim one koji su se pogoršali, ako ih ima. Obrazac za povoljan slučaj (Dashboard slika): „Greedy raspored omogućava uštedu od {x} u troškovima energije i smanjenje emisije CO₂ za {y}.“
+- **Ima nezavršenih poslova (OP-7):** reč „ušteda“ se ne koristi, jer naivni raspored plaća i poslove koje Greedy nije pokrenuo, pa manji trošak ne znači da je Greedy jeftiniji za isti obavljeni posao. Zaključak navodi promene kao „manji / veći“, redom trošak, CO₂ i iskorišćenost solara (samo one koje su se promenile), zatim broj nepokrenutih poslova i njihovu energiju ({X} = Σ snaga × trajanje nezavršenih poslova), pa rečenicu „Zato ova razlika nije ušteda za isti obavljeni posao.“ Primer (scenario „Dan sa smanjenim solarnim prinosom“): „Greedy raspored ima 3,2 % manji trošak energije i 4,8 % manju emisiju CO₂, ali nije pokrenuo 4 posla (980,0 kWh), koje naivni raspored plaća. Zato ova razlika nije ušteda za isti obavljeni posao.“
 
 Brojevi u tekstovima se formatiraju srpskim formatom (`00_plan.md` §1.9). Funkcije za formatiranje se zato nalaze u modulu koji ne zavisi od NiceGUI-ja (npr. `simulation/formatting.py`), a `app/` ih ponovo koristi.
 
@@ -88,7 +99,8 @@ Poruke o greškama u `simulation/data_loader.py` (faza 02) sada pišu datum kao 
 - Svaki scenario se izvršava bez greške.
 - Naivni i greedy koriste identične `inputs` (isti objekat ili jednake vrednosti).
 - Neispravni parametri (negativna snaga, period van podataka) daju jasnu grešku.
-- `detailed_analysis` i `conclusion` daju ispravan tekst za povoljan slučaj, nepovoljan slučaj i slučaj sa nezavršenim poslovima (uključujući rečenicu o nepokrenutim poslovima i kWh).
+- `detailed_analysis` i `conclusion` daju ispravan tekst za povoljan slučaj, nepovoljan slučaj i slučaj sa nezavršenim poslovima (bez reči „ušteda“, sa brojem nepokrenutih poslova, kWh i rečenicom „Zato ova razlika nije ušteda za isti obavljeni posao.“).
+- Stavke Solar i Vršna snaga imaju status `ok` kada su vrednosti dva rasporeda jednake, a `upozorenje` samo kada je Greedy lošiji.
 - Stavka „Naivni raspored probija limit mreže“ postoji samo kada naivni zaista probija limit.
 - `validate_job` vraća iste poruke kao dosadašnja validacija u `load_jobs`, a postojeći testovi za `load_jobs` i dalje prolaze.
 - Poruke o greškama za period (npr. period van dostupnih podataka) prikazuju datume u formatu `dd.mm.gggg`.
