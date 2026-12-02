@@ -8,6 +8,7 @@ import math
 from datetime import date, datetime
 from pathlib import Path
 
+from simulation.formatting import fmt_date, fmt_period
 from simulation.models import HourlyInputs, Job
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -21,10 +22,6 @@ JOB_FIELD_NAMES = {"snaga_kw": "snaga", "trajanje_h": "trajanje", "dolazak_h": "
                    "rok_h": "rok"}
 
 
-def format_date(d: date) -> str:
-    return f"{d.day}. {d.month}. {d.year}."
-
-
 def _read_csv(path: Path) -> tuple[list[str] | None, list[dict]]:
     try:
         with open(path, encoding="utf-8", newline="") as f:
@@ -34,31 +31,30 @@ def _read_csv(path: Path) -> tuple[list[str] | None, list[dict]]:
         raise ValueError(f"Fajl sa podacima ne postoji: {path}") from None
 
 
-def load_inputs(datum_od: date, datum_do: date, pv_installed_mw: float) -> HourlyInputs:
+def load_inputs(datum_od: date, datum_do: date, pv_installed_kw: float) -> HourlyInputs:
     """Satni ulazni podaci za period od datum_od do datum_do, uključujući oba dana.
 
     Broj sati je broj redova u periodu (dani sa 23 i 25 sati zbog letnjeg/zimskog vremena).
     Osnovna potrošnja se dodeljuje po satu lokalnog vremena iz vremenske oznake.
     """
     if datum_od > datum_do:
-        raise ValueError(f"Početni datum ({format_date(datum_od)}) je posle krajnjeg "
-                         f"datuma ({format_date(datum_do)}).")
-    if not math.isfinite(pv_installed_mw) or pv_installed_mw < 0:
-        raise ValueError(f"Instalisana solarna snaga mora biti broj ≥ 0 MW "
-                         f"(dobijeno {str(pv_installed_mw).replace('.', ',')}).")
+        raise ValueError(f"Početni datum ({fmt_date(datum_od)}) je posle krajnjeg "
+                         f"datuma ({fmt_date(datum_do)}).")
+    if not math.isfinite(pv_installed_kw) or pv_installed_kw < 0:
+        raise ValueError(f"Instalisana solarna snaga mora biti broj ≥ 0 kW "
+                         f"(dobijeno {str(pv_installed_kw).replace('.', ',')}).")
 
     _, rows = _read_csv(SIMULATION_DATA_PATH)
     timestamps = [datetime.fromisoformat(row["timestamp"]) for row in rows]
     first_day, last_day = timestamps[0].date(), timestamps[-1].date()
     if datum_od < first_day or datum_do > last_day:
-        raise ValueError(f"Period {format_date(datum_od)} – {format_date(datum_do)} je van "
-                         f"dostupnih podataka ({format_date(first_day)} – {format_date(last_day)}).")
+        raise ValueError(f"Period {fmt_period(datum_od, datum_do)} je van dostupnih podataka "
+                         f"({fmt_period(first_day, last_day)}).")
 
     _, base_rows = _read_csv(BASE_LOAD_PATH)
     base_by_hour = {int(row["hour"]): float(row["base_load_kw"]) for row in base_rows}
 
     inputs = HourlyInputs([], [], [], [], [])
-    pv_installed_kwp = pv_installed_mw * 1000
     for ts, row in zip(timestamps, rows):
         if not datum_od <= ts.date() <= datum_do:
             continue
@@ -66,11 +62,16 @@ def load_inputs(datum_od: date, datum_do: date, pv_installed_mw: float) -> Hourl
             raise ValueError(f"Osnovna potrošnja nije definisana za sat {ts.hour} "
                              f"({BASE_LOAD_PATH.name}).")
         inputs.timestamps.append(ts)
-        inputs.pv_kw.append(float(row["pv_kw_per_kwp"]) * pv_installed_kwp)
+        # PV(t) = profil po kWp × instalisana snaga [kW = kWp]
+        inputs.pv_kw.append(float(row["pv_kw_per_kwp"]) * pv_installed_kw)
         inputs.price_eur_per_kwh.append(float(row["price_eur_per_kwh"]))
         inputs.co2_g_per_kwh.append(float(row["co2_g_per_kwh"]))
         inputs.base_load_kw.append(base_by_hour[ts.hour])
     return inputs
+
+
+def _number_message(key: str, kind: str, value: str) -> str:
+    return f"{JOB_FIELD_NAMES[key]} mora biti {kind} (dobijeno '{value}')"
 
 
 def _parse_number(row: dict, key: str, cast, kind: str):
@@ -80,8 +81,52 @@ def _parse_number(row: dict, key: str, cast, kind: str):
     except (TypeError, ValueError):  # TypeError: polje nedostaje u redu (None)
         number = None
     if number is None or not math.isfinite(number):
-        raise ValueError(f"{JOB_FIELD_NAMES[key]} mora biti {kind} (dobijeno '{value}')")
+        raise ValueError(_number_message(key, kind, value))
     return number
+
+
+def _number_type_errors(job: Job) -> list[str]:
+    """Snaga mora biti konačan broj, a sati celi brojevi (korak simulacije je 1 sat).
+
+    Za poslove iz CSV-a to već obezbeđuje _parse_number, ali poslovi iz UI-ja (polje za broj
+    vraća float) dolaze direktno u run_simulation, gde bi algoritmi pali sa TypeError.
+    """
+    def is_number(value) -> bool:
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+    def shown(value) -> str:
+        return str(value).replace(".", ",")  # 1.5 → „1,5“
+
+    errors = []
+    if not (is_number(job.snaga_kw) and math.isfinite(job.snaga_kw)):
+        errors.append(_number_message("snaga_kw", "broj", shown(job.snaga_kw)))
+    for key in ("trajanje_h", "dolazak_h", "rok_h"):
+        value = getattr(job, key)
+        if not (is_number(value) and isinstance(value, int)):
+            errors.append(_number_message(key, "ceo broj", shown(value)))
+    return errors
+
+
+def validate_job(job: Job, period_hours: int) -> list[str]:
+    """Pravila za jedan posao (data/README.md §5); prazna lista ako je posao ispravan.
+
+    period_hours je broj sati perioda, tj. broj redova u izdvojenom periodu (23 ili 25 na dan
+    promene vremena), a ne 24 × broj dana. Istu funkciju koriste load_jobs, run_simulation i
+    dijalog za posao na Podešavanjima, pa se pravila nigde ne kopiraju.
+    Jedinstvenost id proverava pozivalac, jer zavisi od cele liste poslova.
+    """
+    type_errors = _number_type_errors(job)
+    if type_errors:  # bez ispravnih brojeva ostale provere nemaju smisla (isto kao u load_jobs)
+        return [f"{job.id}: {message}" for message in type_errors]
+    checks = {
+        "tip nije trening/batch/evaluacija": job.tip in JOB_TYPES,
+        "snaga mora biti > 0": job.snaga_kw > 0,
+        "trajanje mora biti ≥ 1": job.trajanje_h >= 1,
+        "dolazak mora biti ≥ 0": job.dolazak_h >= 0,
+        "mora važiti dolazak + trajanje ≤ rok": job.dolazak_h + job.trajanje_h <= job.rok_h,
+        f"rok mora biti ≤ {period_hours}": job.rok_h <= period_hours,
+    }
+    return [f"{job.id}: {message}" for message, ok in checks.items() if not ok]
 
 
 def load_jobs(path: str | Path, period_hours: int = 24) -> list[Job]:
@@ -108,16 +153,9 @@ def load_jobs(path: str | Path, period_hours: int = 24) -> list[Job]:
         except ValueError as error:
             errors.append(f"{row['id']}: {error}")
             continue  # bez ispravnih brojeva ostale provere ovog posla nemaju smisla
-        checks = {
-            "tip nije trening/batch/evaluacija": row["tip"] in JOB_TYPES,
-            "snaga mora biti > 0": power > 0,
-            "trajanje mora biti ≥ 1": duration >= 1,
-            "dolazak mora biti ≥ 0": arrival >= 0,
-            "mora važiti dolazak + trajanje ≤ rok": arrival + duration <= deadline,
-            f"rok mora biti ≤ {period_hours}": deadline <= period_hours,
-        }
-        errors += [f"{row['id']}: {message}" for message, ok in checks.items() if not ok]
-        jobs.append(Job(row["id"], row["naziv"], row["tip"], power, duration, arrival, deadline))
+        job = Job(row["id"], row["naziv"], row["tip"], power, duration, arrival, deadline)
+        errors += validate_job(job, period_hours)
+        jobs.append(job)
 
     if errors:
         raise ValueError(f"Neispravni poslovi u fajlu {path.name}:\n"

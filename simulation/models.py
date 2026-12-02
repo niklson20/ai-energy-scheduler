@@ -4,7 +4,7 @@ Vremenski korak je 1 sat, pa je snaga u kW tokom jednog sata isto što i energij
 Satni nizovi su obične liste iste dužine; indeks je redni broj sata od početka perioda.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 
 STATUS_SCHEDULED = "raspoređen"
@@ -27,7 +27,7 @@ class SimulationParams:
     datum_od: date
     datum_do: date  # uključujući i ovaj dan
     max_grid_kw: float
-    pv_installed_mw: float
+    pv_installed_kw: float  # instalisana solarna snaga, kW (kWp)
     scenario_id: str | None
     jobs: list[Job]
 
@@ -85,3 +85,4 @@ class SimulationResult:
     inputs: HourlyInputs
     naive: ScheduleResult
     greedy: ScheduleResult
+    warnings: list[str] = field(default_factory=list)  # upozorenja (ne greške), faza 04 §4.3

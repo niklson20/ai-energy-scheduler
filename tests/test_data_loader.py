@@ -13,12 +13,12 @@ BASE_PROFILE = [400 + 10 * h for h in range(19)] + [550, 520, 490, 460, 430]
 
 
 def test_jedan_dan():
-    inputs = load_inputs(date(2023, 6, 13), date(2023, 6, 13), 1.0)
+    inputs = load_inputs(date(2023, 6, 13), date(2023, 6, 13), 1000.0)
     assert len(inputs.timestamps) == 24
     assert inputs.timestamps[0].isoformat() == "2023-06-13T00:00:00+02:00"
     assert inputs.timestamps[-1].isoformat() == "2023-06-13T23:00:00+02:00"
     assert inputs.base_load_kw == BASE_PROFILE
-    # data/README.md §6: 13. 6. 2023. ima 6,03 kWh/kWp → za 1,0 MW = 1000 kWp ≈ 6030 kWh
+    # data/README.md §6: 13. 6. 2023. ima 6,03 kWh/kWp → za 1000 kW (kWp) ≈ 6030 kWh
     assert sum(inputs.pv_kw) == pytest.approx(6030, abs=5)
     # data/README.md §6: cena 0,070 – 0,132 €/kWh
     assert min(inputs.price_eur_per_kwh) == pytest.approx(0.070, abs=0.0005)
@@ -26,9 +26,9 @@ def test_jedan_dan():
 
 
 def test_pv_se_skalira_instalisanom_snagom():
-    # PV(t) = profil_po_kWp(t) × snaga [kWp]: 2,0 MW daje dvostruko više od 1,0 MW, 0 MW daje 0
-    one = load_inputs(date(2023, 6, 13), date(2023, 6, 13), 1.0)
-    two = load_inputs(date(2023, 6, 13), date(2023, 6, 13), 2.0)
+    # PV(t) = profil_po_kWp(t) × snaga [kWp]: 2000 kW daje dvostruko više od 1000 kW, 0 kW daje 0
+    one = load_inputs(date(2023, 6, 13), date(2023, 6, 13), 1000.0)
+    two = load_inputs(date(2023, 6, 13), date(2023, 6, 13), 2000.0)
     zero = load_inputs(date(2023, 6, 13), date(2023, 6, 13), 0.0)
     assert two.pv_kw == pytest.approx([2 * pv for pv in one.pv_kw])
     assert zero.pv_kw == [0] * 24
@@ -36,7 +36,7 @@ def test_pv_se_skalira_instalisanom_snagom():
 
 def test_vise_dana():
     # 13. i 14. 6. 2023: 2 × 24 = 48 neprekidnih sati, profil osnovne potrošnje se ponavlja
-    inputs = load_inputs(date(2023, 6, 13), date(2023, 6, 14), 1.0)
+    inputs = load_inputs(date(2023, 6, 13), date(2023, 6, 14), 1000.0)
     assert len(inputs.timestamps) == 48
     assert inputs.timestamps[24].isoformat() == "2023-06-14T00:00:00+02:00"
     assert inputs.base_load_kw == BASE_PROFILE * 2
@@ -46,7 +46,7 @@ def test_vise_dana():
 
 def test_dan_sa_23_sata():
     # 26. 3. 2023: sat 02:00 ne postoji → 23 sata, bez osnovne potrošnje za sat 2 (420 kW)
-    inputs = load_inputs(date(2023, 3, 26), date(2023, 3, 26), 1.0)
+    inputs = load_inputs(date(2023, 3, 26), date(2023, 3, 26), 1000.0)
     assert len(inputs.timestamps) == 23
     assert [ts.hour for ts in inputs.timestamps] == [0, 1] + list(range(3, 24))
     assert inputs.base_load_kw == BASE_PROFILE[:2] + BASE_PROFILE[3:]
@@ -54,7 +54,7 @@ def test_dan_sa_23_sata():
 
 def test_dan_sa_25_sati():
     # 29. 10. 2023: sat 02:00 se ponavlja (+02:00 pa +01:00) → 25 sati, 420 kW dva puta
-    inputs = load_inputs(date(2023, 10, 29), date(2023, 10, 29), 1.0)
+    inputs = load_inputs(date(2023, 10, 29), date(2023, 10, 29), 1000.0)
     assert len(inputs.timestamps) == 25
     assert inputs.timestamps[2].isoformat() == "2023-10-29T02:00:00+02:00"
     assert inputs.timestamps[3].isoformat() == "2023-10-29T02:00:00+01:00"
@@ -63,13 +63,13 @@ def test_dan_sa_25_sati():
 
 def test_period_preko_prelaska_na_letnje_vreme():
     # 25–27. 3. 2023: 24 + 23 + 24 = 71 sat
-    inputs = load_inputs(date(2023, 3, 25), date(2023, 3, 27), 1.0)
+    inputs = load_inputs(date(2023, 3, 25), date(2023, 3, 27), 1000.0)
     assert len(inputs.timestamps) == 71
 
 
 def test_cena_nula_ostaje_nula():
     # 28. 5. 2023. u 13–16 h cena je 0 €/kWh (realni podatak, ne nedostajuća vrednost)
-    inputs = load_inputs(date(2023, 5, 28), date(2023, 5, 28), 1.0)
+    inputs = load_inputs(date(2023, 5, 28), date(2023, 5, 28), 1000.0)
     assert len(inputs.timestamps) == 24
     assert inputs.price_eur_per_kwh[13:17] == [0.0, 0.0, 0.0, 0.0]
 
@@ -81,7 +81,7 @@ def test_cena_nula_ostaje_nula():
 ])
 def test_neispravan_period(od, do, message):
     with pytest.raises(ValueError, match=message):
-        load_inputs(od, do, 1.0)
+        load_inputs(od, do, 1000.0)
 
 
 def test_negativna_pv_snaga():
