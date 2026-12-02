@@ -1,0 +1,606 @@
+/*
+ * Tema aplikacije AI Energy Scheduler: jedino mesto za boje, tipografiju, razmake i dimenzije
+ * (UI specifikacija §3–6, §9, §17; tasks/05_ui_osnova.md §5.2).
+ *
+ * Grafikoni (ECharts) ne čitaju CSS promenljive, pa app/layout.py (theme_var, theme_px) čita
+ * tokene iz ovog fajla i predaje ih grafikonima. Zato se boje i dimenzije menjaju samo ovde.
+ * NiceGUI učitava Quasar i svoje stilove u CSS slojevima (@layer), a ovaj fajl van slojeva,
+ * pa pravila ispod imaju prednost i bez !important.
+ */
+
+:root {
+  /* Pozadine */
+  --bg-app: #F4F7FC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #F7FAFF;
+  --bg-surface-muted: #EEF3FA;
+
+  /* Sidebar */
+  --sidebar-bg: #17263D;
+  --sidebar-bg-hover: #263F60;
+  --sidebar-bg-active: #2780EC;
+  --sidebar-text: #AFC0D7;
+  --sidebar-text-active: #FFFFFF;
+
+  /* Primarna boja */
+  --primary: #2F80ED;
+  --primary-hover: #1F70DC;
+  --primary-active: #155EBF;
+  --primary-disabled: #A9C9F4;
+  --primary-soft: #E8F2FF;
+
+  /* Sekundarna boja */
+  --secondary: #6C63E8;
+  --secondary-hover: #594FD3;
+  --secondary-soft: #F0EEFF;
+
+  /* Energetske kategorije */
+  --solar: #FFB82E;
+  --solar-soft: #FFF5E1;
+  --grid: #9147D5;
+  --grid-soft: #F2EAFE;
+  --load: #2787F5;
+  --load-soft: #E8F2FF;
+  --optimized: #20B66A;
+  --optimized-soft: #E5F8EE;
+
+  /* Tekst */
+  --text-primary: #142039;
+  --text-secondary: #526078;
+  --text-muted: #8592A6;
+  --text-disabled: #ADB6C3;
+  --text-inverse: #FFFFFF;
+
+  /* Ivice */
+  --border: #DFE6F0;
+  --border-light: #EAF0F6;
+  --border-strong: #C8D3E2;
+  --focus: #2F80ED;
+
+  /* Statusi */
+  --success: #16A66A;
+  --success-bg: #E4F8EF;
+  --warning: #ECA52A;
+  --warning-bg: #FFF5DE;
+  --danger: #E55353;
+  --danger-bg: #FDECEC;
+  --info: #3485E8;
+  --info-bg: #E9F2FF;
+
+  /* Tooltip i overlay */
+  --tooltip-bg: #17263D;
+  --tooltip-text: #FFFFFF;
+  --overlay: rgba(15, 30, 52, 0.45);
+
+  /* Tipografija (§4) */
+  --font-family: Inter, "Segoe UI", Arial, sans-serif;
+  --fs-h1: 28px;
+  --fs-h2: 20px;
+  --fs-h3: 16px;
+  --fs-h4: 14px;
+  --fs-body: 14px;
+  --fs-label: 13px;
+  --fs-caption: 12px;
+  --fs-small: 11px; /* badge i poređenje na KPI kartici (11–12 px) */
+  --fs-kpi: 24px;
+  --fs-subtitle: 16px; /* podnaslov stranice (tasks/05 §5.4: 13–16 px) */
+
+  /* Razmaci (§5.4) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --main-padding: 22px;
+  --section-gap: 16px;
+  --card-gap: 14px;
+
+  /* Zaobljenja i senke (§5.5) */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-card: 13px;
+  --radius-modal: 16px;
+  --radius-pill: 9999px;
+  --shadow-card: 0 2px 8px rgba(25, 45, 75, 0.045);
+  --shadow-card-hover: 0 5px 14px rgba(25, 45, 75, 0.08);
+  --shadow-dropdown: 0 8px 20px rgba(25, 45, 75, 0.12);
+
+  /* Dimenzije (§5.3, §6, §7, §9, §17) */
+  --sidebar-width: 190px;
+  /* sidebar: veličine sa slike dashboard.png (00_plan.md §1.9), krupnije od §6 */
+  --sidebar-padding: 8px;
+  --nav-item-height: 44px;
+  --nav-item-padding: 16px;
+  --nav-icon-size: 22px;
+  --fs-nav: 15px;
+  --fs-sidebar-text: 14px;
+  --sidebar-bottom-space: 80px; /* prazan prostor ispod teksta pri dnu */
+  --header-min-height: 64px;
+  --header-gap: 5px;
+  --card-padding: 16px;
+  --card-icon-size: 20px;
+  --kpi-padding: 14px;
+  --kpi-height: 105px;
+  --kpi-icon-size: 24px;
+  --kpi-icon-gap: 8px; /* ikona – tekst; manje od 12 px, da promena stane pored vrednosti (odluka autora) */
+  --kpi-change-gap: 6px; /* vrednost – promena u istom redu (tasks/06 §6.3) */
+  --badge-height: 24px;
+  --badge-icon-size: 14px;
+  --button-height: 40px;
+  --input-height: 38px;
+  --table-row-height: 40px;
+
+  /* Ilustracije (tasks/ilustracije_promptovi.md) */
+  --logo-width: 120px; /* fajl ima prazne ivice; vidljivi logo ≈ kao na dashboard.png */
+  --logo-height: 80px;
+  --sidebar-image-width: 190px;
+  --sidebar-image-height: 130px;
+
+  /* Grafikoni i Gantov dijagram */
+  --chart-height: 190px; /* kartica grafikona ≈ 250 px (§10) */
+  --chart-line-width: 2px;
+  --chart-symbol-size: 5px;
+  --chart-area-opacity: 0.12;
+  --chart-name-gap: 40px; /* razmak naziva ose Y od ose */
+  --gantt-label-width: 130px;
+  --gantt-row-height: 30px;
+  --gantt-bar-height: 20px;
+}
+
+/* --- Osnova --- */
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--bg-app);
+  --q-primary: var(--primary); /* Quasar kontrole (fokus polja, izbor) u primarnoj boji */
+}
+
+h1 { font-size: var(--fs-h1); font-weight: 700; line-height: 1.25; }
+h2 { font-size: var(--fs-h2); font-weight: 700; line-height: 1.35; }
+h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.4; }
+h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
+
+/* glavni sadržaj stranice (§5.2, §5.3) */
+.nicegui-content {
+  padding: var(--main-padding);
+  gap: var(--section-gap);
+  align-items: stretch;
+}
+
+/* Boje kategorija: ton postavlja --tone i --tone-bg, a komponente ih koriste
+   (badge, legenda, KPI, Gantt), pa je ista kategorija svuda iste boje (§3.1). */
+.tone-primary   { --tone: var(--primary);    --tone-bg: var(--primary-soft); }
+.tone-info      { --tone: var(--info);       --tone-bg: var(--info-bg); }
+.tone-optimized { --tone: var(--optimized);  --tone-bg: var(--optimized-soft); }
+.tone-solar     { --tone: var(--solar);      --tone-bg: var(--solar-soft); }
+.tone-load      { --tone: var(--load);       --tone-bg: var(--load-soft); }
+.tone-grid      { --tone: var(--grid);       --tone-bg: var(--grid-soft); }
+.tone-success   { --tone: var(--success);    --tone-bg: var(--success-bg); }
+.tone-danger    { --tone: var(--danger);     --tone-bg: var(--danger-bg); }
+.tone-muted     { --tone: var(--text-muted); --tone-bg: var(--bg-surface-muted); }
+
+.dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tone);
+  flex-shrink: 0;
+}
+
+/* --- Sidebar (§6) --- */
+
+.sidebar {
+  background: var(--sidebar-bg);
+  padding: var(--sidebar-padding);
+  gap: 0;
+  align-items: stretch;
+}
+.sidebar-brand {
+  align-items: center;
+  gap: 0; /* fajl logotipa već ima prazan prostor ispod znaka */
+  padding: var(--space-2) 0 var(--space-8);
+}
+.sidebar-title {
+  color: var(--sidebar-text-active);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  white-space: pre-line; /* naziv u dva reda */
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--nav-item-height);
+  padding: 0 var(--nav-item-padding);
+  border-radius: var(--radius-md);
+  color: var(--sidebar-text);
+  font-size: var(--fs-nav);
+  font-weight: 400;
+  text-decoration: none;
+}
+.nav-item:hover { background: var(--sidebar-bg-hover); }
+.nav-item .q-icon { font-size: var(--nav-icon-size); }
+.nav-item-active,
+.nav-item-active:hover {
+  background: var(--sidebar-bg-active);
+  color: var(--sidebar-text-active);
+  font-weight: 600;
+}
+.sidebar-footer {
+  margin: auto calc(-1 * var(--sidebar-padding)) 0; /* dno sidebar-a, biljka preko cele širine */
+  padding-bottom: var(--sidebar-bottom-space);
+  align-items: center;
+  gap: var(--space-2);
+}
+.sidebar-text {
+  white-space: pre-line; /* tri reda, kao na slikama */
+  color: var(--sidebar-text);
+  font-size: var(--fs-sidebar-text);
+  line-height: 1.55;
+  text-align: center;
+}
+
+/* --- Zaglavlje stranice (§7) --- */
+
+.page-header {
+  min-height: var(--header-min-height);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: var(--space-4);
+}
+.page-header-text { gap: var(--header-gap); }
+.page-title {
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+.page-subtitle {
+  font-size: var(--fs-subtitle);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+.page-header-actions {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--space-3);
+}
+
+/* --- Kartica (§17) --- */
+
+.card {
+  width: 100%; /* kartica popunjava svoje mesto u redu ili koloni */
+  min-width: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--card-padding);
+  gap: var(--space-3);
+  align-items: stretch;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+}
+.card-icon {
+  font-size: var(--card-icon-size);
+  color: var(--primary);
+}
+.card-title {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+/* prazno stanje pre prve simulacije (§18) */
+.empty-state {
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--card-padding);
+  text-align: center;
+}
+.empty-text { color: var(--text-secondary); }
+
+/* --- KPI kartice (§9) --- */
+
+.kpi-row {
+  flex-wrap: nowrap;
+  gap: var(--card-gap);
+}
+.kpi-card {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--kpi-height);
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: var(--kpi-icon-gap);
+  padding: var(--kpi-padding);
+  background: var(--tone-bg);
+  border: 1px solid color-mix(in srgb, var(--tone) 20%, transparent);
+  border-radius: var(--radius-card);
+}
+.kpi-icon {
+  font-size: var(--kpi-icon-size);
+  color: var(--tone);
+}
+.kpi-body {
+  gap: var(--space-1);
+  min-width: 0;
+}
+.kpi-label {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+.kpi-value-row {
+  align-items: baseline;
+  flex-wrap: wrap; /* promena prelazi u novi red kad vrednost ima više cifara (duži period) */
+  gap: 0 var(--kpi-change-gap);
+}
+.kpi-value {
+  font-size: var(--fs-kpi);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+.kpi-change {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--tone);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.kpi-change .q-icon { font-size: var(--fs-label); }
+.kpi-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+}
+.kpi-note .q-icon { font-size: var(--fs-caption); }
+
+/* --- Badge (§17) --- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+  height: var(--badge-height);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tone-bg);
+  color: var(--tone);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge .q-icon { font-size: var(--badge-icon-size); }
+.badge-status {
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--tone) 25%, transparent);
+}
+
+/* --- Legenda u redu naslova kartice --- */
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+/* --- Grafikoni --- */
+
+.chart {
+  width: 100%;
+  height: var(--chart-height);
+}
+
+/* tooltip za Gantt i ostale Quasar tooltip-ove (ECharts dobija iste tokene) */
+.q-tooltip {
+  background: var(--tooltip-bg);
+  color: var(--tooltip-text);
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+}
+
+/* --- Gantov dijagram (§12) --- */
+
+.gantt {
+  height: var(--chart-height);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: var(--space-5); /* mesto za poslednju oznaku ose (24:00) */
+}
+.gantt-axis {
+  position: sticky; /* osa gore ostaje vidljiva pri skrolovanju */
+  top: 0;
+  z-index: 1;
+  height: var(--gantt-row-height);
+  padding-left: var(--gantt-label-width);
+  background: var(--bg-surface);
+}
+.gantt-track {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+.gantt-tick {
+  position: absolute;
+  top: var(--space-1);
+  transform: translateX(-50%);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+}
+.gantt-body { position: relative; }
+.gantt-grid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--gantt-label-width);
+  right: 0;
+}
+.gantt-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-light);
+}
+.gantt-row {
+  display: flex;
+  align-items: center;
+  height: var(--gantt-row-height);
+}
+.gantt-name {
+  width: var(--gantt-label-width);
+  flex-shrink: 0;
+  padding-right: var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-label);
+  color: var(--text-primary);
+}
+.gantt-bar {
+  position: absolute;
+  height: var(--gantt-bar-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--tone);
+  container-type: inline-size; /* da tekst zna da li staje u traku */
+}
+.gantt-bar-text {
+  color: var(--text-inverse);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* uska traka: tekst odmah desno od trake, a kod trake pri kraju ose levo od nje */
+@container (max-width: 72px) {
+  .gantt-bar-text {
+    position: absolute;
+    left: calc(100% + var(--space-1));
+    color: var(--text-secondary);
+  }
+  .gantt-bar-end .gantt-bar-text {
+    left: auto;
+    right: calc(100% + var(--space-1));
+  }
+}
+
+/* --- Dugmad (§8, §17) --- */
+
+.btn-primary,
+.btn-outline,
+.btn-danger {
+  min-height: var(--button-height);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  text-transform: none;
+}
+.btn-primary { background: var(--primary); color: var(--text-inverse); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-primary:active { background: var(--primary-active); }
+.btn-outline {
+  background: var(--bg-surface);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+.btn-outline:hover { background: var(--primary-soft); }
+.btn-danger { background: var(--danger); color: var(--text-inverse); }
+.btn-primary.disabled,
+.btn-outline.disabled,
+.btn-danger.disabled {
+  opacity: 1 !important; /* Quasar inače poluprovidno prikazuje onemogućeno dugme */
+}
+.btn-primary.disabled { background: var(--primary-disabled); }
+.btn-outline.disabled,
+.btn-danger.disabled {
+  background: var(--bg-surface-muted);
+  color: var(--text-disabled);
+  border-color: var(--border);
+}
+
+/* --- Polja za unos i padajuće liste (§8, §17) --- */
+
+.q-field--outlined .q-field__control {
+  min-height: var(--input-height);
+  height: var(--input-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.q-field--outlined .q-field__control:before { border-color: var(--border); }
+.q-field--outlined:hover .q-field__control:before { border-color: var(--border-strong); }
+.q-field--outlined.q-field--focused .q-field__control:after {
+  border: 1px solid var(--focus);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.q-field--outlined.q-field--error .q-field__control:after { border: 1px solid var(--danger); }
+.q-field__native,
+.q-field__input,
+.q-field__suffix {
+  font-size: var(--fs-label);
+  color: var(--text-primary);
+}
+.q-field__bottom { font-size: var(--fs-small); }
+.q-field--disabled .q-field__control {
+  background: var(--bg-surface-muted);
+  color: var(--text-disabled);
+}
+
+/* --- Tabela (§17) --- */
+
+.q-table th {
+  background: var(--bg-surface-muted);
+  color: var(--text-primary);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+}
+.q-table td {
+  height: var(--table-row-height);
+  font-size: var(--fs-label);
+  color: var(--text-primary);
+}
+.q-table th,
+.q-table td { border-color: var(--border-light); }
+.q-table tbody tr:hover > td { background: var(--bg-surface-hover); }
+.q-table tbody tr:hover > td:before { background: none; }
+
+/* tekst u boji tona; na kraju fajla, da ima prednost nad bojom teksta komponente */
+.text-tone { color: var(--tone); }

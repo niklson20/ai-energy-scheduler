@@ -4,8 +4,8 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from simulation.formatting import (fmt_date, fmt_datetime, fmt_eur, fmt_kg, fmt_kw, fmt_kwh,
-                                   fmt_pct, fmt_period, fmt_pp, fmt_price, fmt_time,
+from simulation.formatting import (fmt_date, fmt_datetime, fmt_day, fmt_eur, fmt_kg, fmt_kw,
+                                   fmt_kwh, fmt_pct, fmt_period, fmt_pp, fmt_price, fmt_time,
                                    plural)
 
 
@@ -54,6 +54,7 @@ def test_nedostajuca_vrednost():
 def test_datum_i_vreme():
     ts = datetime(2023, 1, 2, 14, 0, tzinfo=timezone(timedelta(hours=1)))
     assert fmt_date(date(2023, 1, 2)) == "02.01.2023"
+    assert fmt_day(date(2023, 6, 3)) == "03.06."  # oznaka dana na osi za period od više dana
     assert fmt_time(ts) == "14:00"
     assert fmt_datetime(ts) == "02.01.2023 14:00"
     assert fmt_period(date(2023, 6, 13), date(2023, 6, 14)) == "13.06.2023 – 14.06.2023"

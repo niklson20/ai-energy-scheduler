@@ -71,6 +71,10 @@ def fmt_date(value: date) -> str:
     return value.strftime("%d.%m.%Y")  # 02.01.2023
 
 
+def fmt_day(value: date) -> str:
+    return value.strftime("%d.%m.")  # 13.06. (oznaka dana na vremenskoj osi za više dana)
+
+
 def fmt_datetime(value: datetime) -> str:
     return f"{fmt_date(value)} {fmt_time(value)}"  # 13.06.2023 14:00
 
