@@ -7,6 +7,8 @@ Svaka izmena se odmah upisuje u `params`; nema dugmeta „Sačuvaj“.
 
 import copy
 import logging
+import re
+from dataclasses import replace
 from datetime import date
 
 from nicegui import run as nicegui_run  # „run“ je ime funkcije ovog modula
@@ -31,9 +33,15 @@ params = SimulationParams(datum_od=None, datum_do=None, max_grid_kw=DEFAULT_MAX_
                           pv_installed_kw=DEFAULT_PV_INSTALLED_KW, scenario_id=None, jobs=[])
 daily_jobs: list[Job] = []  # dnevni skup poslova poslednjeg izabranog scenarija
 jobs_modified = False  # poslovi ručno menjani posle poslednjeg pravljenja liste iz dnevnog skupa
+# najveći broj ID-a dodeljen od izbora scenarija (AI-025 → 25); novi posao dobija sledeći
+last_job_number = 0
 last_result: SimulationResult | None = None
 status = STATUS_READY
 error: str | None = None  # poruka poslednje greške simulacije
+# upozorenja poslednje simulacije koja prikazuje sledeća učitana stranica (tasks/07 §7.5)
+queued_warnings: list[str] = []
+
+JOB_ID_PATTERN = re.compile(r"AI-(\d+)")  # format ID-a iz CSV-a; sufiks dana (AI-001-2) se ne računa
 
 
 def select_scenario(scenario_id: str) -> None:
@@ -42,7 +50,7 @@ def select_scenario(scenario_id: str) -> None:
     Limit mreže i instalisana solarna snaga ostaju isti, jer ih scenario ne definiše (OP-6).
     Ako su poslovi ručno menjani, stranica pre poziva traži potvrdu (tasks/07 §7.3).
     """
-    global daily_jobs, jobs_modified
+    global daily_jobs, jobs_modified, last_job_number
     scenario = get_scenario(scenario_id)
     jobs = jobs_for_period(scenario["jobs"], scenario["datum_od"], scenario["datum_do"])
     daily_jobs = scenario["jobs"]
@@ -50,6 +58,9 @@ def select_scenario(scenario_id: str) -> None:
     params.datum_od, params.datum_do = scenario["datum_od"], scenario["datum_do"]
     params.jobs = jobs
     jobs_modified = False
+    # brojač ID-a se postavlja samo ovde, pa se ID obrisanog posla ne koristi ponovo (tasks/07 §7.4)
+    numbers = [int(m.group(1)) for job in daily_jobs if (m := JOB_ID_PATTERN.match(job.id))]
+    last_job_number = max(numbers, default=0)
 
 
 def set_period(datum_od: date, datum_do: date) -> None:
@@ -89,16 +100,48 @@ def set_jobs(jobs: list[Job]) -> None:
     jobs_modified = True
 
 
-async def run() -> bool:
+def add_job(job: Job) -> None:
+    """Dodaje novi posao sa sledećim ID-om (AI-026 posle AI-025); ID iz `job` se ne koristi.
+
+    Novi posao je jedan posao u periodu: ne ponavlja se po danima i ne ulazi u daily_jobs.
+    """
+    global last_job_number
+    last_job_number += 1
+    set_jobs(params.jobs + [replace(job, id=f"AI-{last_job_number:03d}")])
+
+
+def update_job(job_id: str, job: Job) -> None:
+    """Menja posao sa ID-om `job_id`; posao zadržava svoj ID."""
+    set_jobs([replace(job, id=job_id) if j.id == job_id else j for j in params.jobs])
+
+
+def delete_job(job_id: str) -> None:
+    set_jobs([j for j in params.jobs if j.id != job_id])
+
+
+def queue_warnings(warnings: list[str]) -> None:
+    """Upozorenja za prikaz na sledećoj stranici: ui.notify se gubi pri prelasku na novu stranicu."""
+    queued_warnings[:] = warnings
+
+
+def take_queued_warnings() -> list[str]:
+    """Vraća upozorenja koja čekaju prikaz i briše ih, da se ne bi ponavljala."""
+    warnings = list(queued_warnings)
+    queued_warnings.clear()
+    return warnings
+
+
+async def run() -> bool | None:
     """Pokreće simulaciju sa trenutnim `params` van UI petlje, da bi spinner radio.
 
-    Vraća True ako je simulacija uspela. Dok simulacija traje, novi poziv se odbija (False).
+    Vraća True ako je simulacija uspela, a False ako nije. Dok simulacija traje, novi poziv se
+    odbija i vraća None, jer to nije greška (dvostruki klik).
     Kod greške prethodni rezultat ostaje, a poruka greške je u `error` (UI specifikacija §18).
     Upozorenja su u last_result.warnings.
     """
     global status, last_result, error
     if status == STATUS_RUNNING:
-        return False
+        return None
     status = STATUS_RUNNING
     # kopija: izmene polja tokom simulacije ne utiču na pokrenutu simulaciju
     snapshot = copy.deepcopy(params)

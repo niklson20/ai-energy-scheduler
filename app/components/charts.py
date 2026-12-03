@@ -284,3 +284,21 @@ def job_type_badge(tip: str) -> None:
     with ui.element("div").classes(f"badge {tone}"):
         ui.icon(icon)
         ui.label(name)
+
+
+def job_type_badge_cell(tip: str) -> dict:
+    """Vrednost ćelije za add_job_type_badge_slot: naziv, ikona i ton tipa iz JOB_TYPES."""
+    name, icon, tone = JOB_TYPES[tip]
+    return {"name": name, "icon": icon, "tone": tone}
+
+
+def add_job_type_badge_slot(table: ui.table, column: str) -> None:
+    """Isti badge kao job_type_badge, u ćeliji kolone `column` tabele (ui.table ne može da prikaže
+    NiceGUI element u ćeliji, pa je ćelija Vue šablon). Izgled je samo u klasama .badge i tona iz
+    theme.css, a vrednost ćelije daje job_type_badge_cell(tip)."""
+    table.add_slot(f"body-cell-{column}", """
+        <q-td :props="props">
+            <div :class="'badge ' + props.value.tone">
+                <q-icon :name="props.value.icon" /><span>{{ props.value.name }}</span>
+            </div>
+        </q-td>""")

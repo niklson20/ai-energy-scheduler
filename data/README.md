@@ -188,7 +188,7 @@ Poslove generiše `scripts/make_jobs.py` sa fiksnim seed-om, pa svako pokretanje
 | `osnovni.csv` | 1 i 2 | 25 | rok − dolazak − trajanje = 4–12 h (do kraja dana) | 9.310 kWh |
 | `povecan_kratki_rokovi.csv` | 3 | 50 | rok − dolazak − trajanje = 0–2 h | 18.260 kWh |
 
-Validacija svakog posla: `snaga > 0`, `trajanje ≥ 1`, `dolazak ≥ 0`, `dolazak + trajanje ≤ rok`, `rok ≤ 24`, jedinstven `id`, dozvoljen `tip`. Oba skupa prolaze validaciju.
+Validacija svakog posla: `naziv` nije prazan, `snaga > 0`, `trajanje ≥ 1`, `dolazak ≥ 0`, `dolazak + trajanje ≤ rok`, `rok ≤ 24`, jedinstven `id`, dozvoljen `tip`. Oba skupa prolaze validaciju.
 
 ## 6. Datumi scenarija
 

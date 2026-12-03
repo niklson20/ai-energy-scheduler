@@ -4,6 +4,7 @@ Greške se javljaju kao ValueError sa porukom na srpskom, koju UI prikazuje bez 
 """
 
 import csv
+import dataclasses
 import functools
 import math
 from datetime import date, datetime
@@ -18,7 +19,8 @@ BASE_LOAD_PATH = DATA_DIR / "processed" / "base_load_profile.csv"
 
 JOB_COLUMNS = ["id", "naziv", "tip", "snaga_kw", "trajanje_h", "dolazak_h", "rok_h"]
 JOB_TYPES = ("trening", "batch", "evaluacija")
-# kolona → naziv polja u porukama o greškama, koje UI prikazuje korisniku
+# kolona → naziv polja u porukama o greškama (CSV, komandna linija); dijalog za posao na
+# Podešavanjima daje svoje nazive, iste kao labele polja (job_field_errors, parametar names)
 JOB_FIELD_NAMES = {"snaga_kw": "snaga", "trajanje_h": "trajanje", "dolazak_h": "dolazak",
                    "rok_h": "rok"}
 
@@ -118,8 +120,8 @@ def load_inputs(datum_od: date, datum_do: date, pv_installed_kw: float) -> Hourl
     return inputs
 
 
-def _number_message(key: str, kind: str, value: str) -> str:
-    return f"{JOB_FIELD_NAMES[key]} mora biti {kind} (dobijeno '{value}')"
+def _number_message(key: str, kind: str, value: str, names: dict[str, str] = JOB_FIELD_NAMES) -> str:
+    return f"{names[key]} mora biti {kind} (dobijeno '{value}')"
 
 
 def _parse_number(row: dict, key: str, cast, kind: str):
@@ -133,48 +135,78 @@ def _parse_number(row: dict, key: str, cast, kind: str):
     return number
 
 
-def _number_type_errors(job: Job) -> list[str]:
-    """Snaga mora biti konačan broj, a sati celi brojevi (korak simulacije je 1 sat).
+def _job_errors(job: Job, period_hours: int,
+                names: dict[str, str] = JOB_FIELD_NAMES) -> list[tuple[str, str]]:
+    """Sve greške posla kao (polje, poruka), redom polja iz Job; prazna lista ako je ispravan.
 
-    Za poslove iz CSV-a to već obezbeđuje _parse_number, ali poslovi iz UI-ja (polje za broj
-    vraća float) dolaze direktno u run_simulation, gde bi algoritmi pali sa TypeError.
+    Polja se proveravaju nezavisno, da bi dijalog za posao pokazao sve greške odjednom. Snaga
+    mora biti konačan broj, a sati celi brojevi (korak simulacije je 1 sat): poslovi iz UI-ja
+    (polje za broj vraća float) dolaze direktno u run_simulation, gde bi algoritmi pali sa
+    TypeError. Pravila koja porede više polja proveravaju se tek kada su ta polja ispravni brojevi.
+    `names` su nazivi polja snaga_kw, trajanje_h, dolazak_h i rok_h u porukama.
     """
-    def is_number(value) -> bool:
-        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    def number_error(key: str, kind: str, value) -> str:
+        if value is None:  # prazno polje u UI-ju: nema vrednosti koja bi se navela
+            return f"{names[key]} mora biti {kind}"
+        return _number_message(key, kind, str(value).replace(".", ","), names)  # 1.5 → „1,5“
 
-    def shown(value) -> str:
-        return str(value).replace(".", ",")  # 1.5 → „1,5“
+    def is_int(value) -> bool:
+        return isinstance(value, int) and not isinstance(value, bool)
 
     errors = []
-    if not (is_number(job.snaga_kw) and math.isfinite(job.snaga_kw)):
-        errors.append(_number_message("snaga_kw", "broj", shown(job.snaga_kw)))
-    for key in ("trajanje_h", "dolazak_h", "rok_h"):
-        value = getattr(job, key)
-        if not (is_number(value) and isinstance(value, int)):
-            errors.append(_number_message(key, "ceo broj", shown(value)))
-    return errors
+    if not isinstance(job.naziv, str) or not job.naziv.strip():
+        errors.append(("naziv", "naziv ne sme biti prazan"))
+    if job.tip not in JOB_TYPES:
+        errors.append(("tip", "tip nije trening/batch/evaluacija"))
+
+    if not _is_number(job.snaga_kw):
+        errors.append(("snaga_kw", number_error("snaga_kw", "broj", job.snaga_kw)))
+    elif job.snaga_kw <= 0:
+        errors.append(("snaga_kw", f"{names['snaga_kw']} mora biti > 0"))
+
+    hours = {key: getattr(job, key) for key in ("trajanje_h", "dolazak_h", "rok_h")}
+    for key, value in hours.items():
+        if not is_int(value):
+            errors.append((key, number_error(key, "ceo broj", value)))
+    if is_int(job.trajanje_h) and job.trajanje_h < 1:
+        errors.append(("trajanje_h", f"{names['trajanje_h']} mora biti ≥ 1"))
+    if is_int(job.dolazak_h) and job.dolazak_h < 0:
+        errors.append(("dolazak_h", f"{names['dolazak_h']} mora biti ≥ 0"))
+    if all(is_int(value) for value in hours.values()) \
+            and job.dolazak_h + job.trajanje_h > job.rok_h:
+        errors.append(("rok_h", f"mora važiti {names['dolazak_h']} + {names['trajanje_h']} "
+                                f"≤ {names['rok_h']}"))
+    if is_int(job.rok_h) and job.rok_h > period_hours:
+        errors.append(("rok_h", f"{names['rok_h']} mora biti ≤ {period_hours}"))
+
+    order = [f.name for f in dataclasses.fields(Job)]  # naziv, tip, snaga_kw …
+    return sorted(errors, key=lambda error: order.index(error[0]))  # sort je stabilan
+
+
+def job_field_errors(job: Job, period_hours: int,
+                     names: dict[str, str] = JOB_FIELD_NAMES) -> dict[str, str]:
+    """Greške posla po polju: ključ je ime polja iz Job, a poruka je bez ID-a posla.
+
+    Koristi je dijalog za posao na Podešavanjima, koji poruku prikazuje ispod polja. Pravilo
+    „dolazak + trajanje ≤ rok“ pripada polju rok_h; ako polje ima više grešaka, poruke se
+    spajaju sa „; “. Prazan rečnik znači da je posao ispravan. `names` menja samo nazive polja
+    u porukama (dijalog: „najranije pokretanje“ umesto „dolazak“), a pravila ostaju ista.
+    """
+    by_field: dict[str, list[str]] = {}
+    for key, message in _job_errors(job, period_hours, names):
+        by_field.setdefault(key, []).append(message)
+    return {key: "; ".join(messages) for key, messages in by_field.items()}
 
 
 def validate_job(job: Job, period_hours: int) -> list[str]:
     """Pravila za jedan posao (data/README.md §5); prazna lista ako je posao ispravan.
 
     period_hours je broj sati perioda, tj. broj redova u izdvojenom periodu (23 ili 25 na dan
-    promene vremena), a ne 24 × broj dana. Istu funkciju koriste load_jobs, run_simulation i
-    dijalog za posao na Podešavanjima, pa se pravila nigde ne kopiraju.
+    promene vremena), a ne 24 × broj dana. Istu proveru koriste load_jobs, run_simulation i
+    dijalog za posao na Podešavanjima (job_field_errors), pa se pravila nigde ne kopiraju.
     Jedinstvenost id proverava pozivalac, jer zavisi od cele liste poslova.
     """
-    type_errors = _number_type_errors(job)
-    if type_errors:  # bez ispravnih brojeva ostale provere nemaju smisla (isto kao u load_jobs)
-        return [f"{job.id}: {message}" for message in type_errors]
-    checks = {
-        "tip nije trening/batch/evaluacija": job.tip in JOB_TYPES,
-        "snaga mora biti > 0": job.snaga_kw > 0,
-        "trajanje mora biti ≥ 1": job.trajanje_h >= 1,
-        "dolazak mora biti ≥ 0": job.dolazak_h >= 0,
-        "mora važiti dolazak + trajanje ≤ rok": job.dolazak_h + job.trajanje_h <= job.rok_h,
-        f"rok mora biti ≤ {period_hours}": job.rok_h <= period_hours,
-    }
-    return [f"{job.id}: {message}" for message, ok in checks.items() if not ok]
+    return [f"{job.id}: {message}" for _, message in _job_errors(job, period_hours)]
 
 
 def load_jobs(path: str | Path, period_hours: int = 24) -> list[Job]:

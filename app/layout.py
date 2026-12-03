@@ -10,6 +10,8 @@ from pathlib import Path
 
 from nicegui import ui
 
+from app import state
+
 APP_DIR = Path(__file__).resolve().parent
 THEME_CSS = APP_DIR / "styles" / "theme.css"
 ASSETS_DIR = APP_DIR / "assets"
@@ -35,12 +37,17 @@ def page_layout(route: str) -> None:
 
     Glavni sadržaj (padding 22 px, vertikalni skrol) je NiceGUI sadržaj stranice, pa sve što
     stranica napravi posle ovog poziva ide u njega.
+
+    Upozorenja simulacije pokrenute pre prelaska na ovu stranicu (Podešavanja → Rezultati) se
+    prikazuju ovde, svako posebno, i brišu iz stanja, pa se ne ponavljaju (tasks/07 §7.5).
     """
     # uvoz ovde, a ne na vrhu: sidebar.py uvozi image_slot iz ovog modula
     from app.components.sidebar import sidebar
 
     ui.add_css(THEME_CSS)
     sidebar(route)
+    for warning in state.take_queued_warnings():
+        ui.notify(warning, type="warning")
 
 
 def card(title: str | None = None, icon: str | None = None) -> ui.column:

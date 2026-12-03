@@ -109,6 +109,14 @@ def test_negativna_snaga_posla():
         run_simulation(params)
 
 
+def test_prazan_naziv_posla():
+    # naziv je obavezan (tasks/07 §7.4): važi i za run_simulation, ne samo za load_jobs
+    params = scenario_params("visok_solar")
+    params.jobs[0] = replace(params.jobs[0], naziv="")
+    with pytest.raises(ValueError, match="AI-001: naziv ne sme biti prazan"):
+        run_simulation(params)
+
+
 @pytest.mark.parametrize("field, value, message", [
     # Polje za broj u UI-ju vraća float; sati moraju biti celi brojevi (korak je 1 sat),
     # a snaga konačan broj. Greška je ValueError na srpskom, a ne TypeError iz algoritma.

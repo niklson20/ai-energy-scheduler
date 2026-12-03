@@ -161,6 +161,15 @@
   --conclusion-image-width: 240px;
   --conclusion-image-height: 168px;
   --dialog-width: 440px;
+
+  /* Podešavanja (tasks/07_podesavanja.md) */
+  --param-column-gap: 24px; /* razmak od vertikalne linije između kolona Osnovnih parametara */
+  --scenario-icon-size: 32px;
+  --radio-size: 24px;
+  --job-table-height: 384px; /* cela stranica staje u 1024 px, kao na slici; dalje skrol u kartici */
+  --action-button-size: 28px; /* mala kvadratna dugmad u koloni „Akcije“ */
+  --action-icon-size: 16px;
+  --settings-run-width: 280px; /* „Pokreni simulaciju“ desno ispod liste, širine kao na slici */
 }
 
 /* --- Osnova --- */
@@ -197,6 +206,7 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
 .tone-success   { --tone: var(--success);    --tone-bg: var(--success-bg); }
 .tone-danger    { --tone: var(--danger);     --tone-bg: var(--danger-bg); }
 .tone-muted     { --tone: var(--text-muted); --tone-bg: var(--bg-surface-muted); }
+.tone-secondary { --tone: var(--secondary);  --tone-bg: var(--secondary-soft); }
 
 .dot {
   width: var(--space-2);
@@ -775,6 +785,124 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
   align-self: flex-end;
   margin: 0 calc(-1 * var(--card-padding)) calc(-1 * var(--card-padding)) 0;
 }
+
+/* --- Podešavanja (tasks/07_podesavanja.md) --- */
+
+/* Osnovni parametri: tri kolone razdvojene tankim vertikalnim linijama (§7.2) */
+.param-columns {
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+}
+.param-column {
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: stretch; /* polja preko cele kolone, kao na slici */
+  gap: var(--label-gap);
+  padding: 0 var(--param-column-gap);
+}
+.param-column:first-child { padding-left: 0; }
+.param-column:last-child { padding-right: 0; }
+.param-column + .param-column { border-left: 1px solid var(--border); }
+.param-column > .field-label { margin-bottom: var(--space-1); }
+/* na slici Podešavanja polje za kW ide preko cele kolone (na Dashboard-u je uže od kartice) */
+.param-column .kw-input { width: auto; }
+
+/* Izbor scenarija: tri kartice-opcije jednake širine (§7.3) */
+.scenario-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--card-gap);
+}
+.scenario-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.scenario-option:hover { box-shadow: var(--shadow-card-hover); }
+.scenario-option.selected {
+  background: var(--optimized-soft);
+  border-color: var(--optimized);
+}
+.scenario-radio {
+  font-size: var(--radio-size);
+  color: var(--text-muted);
+}
+.scenario-option.selected .scenario-radio { color: var(--optimized); }
+.scenario-icon {
+  font-size: var(--scenario-icon-size);
+  color: var(--tone);
+}
+.scenario-text {
+  gap: var(--space-1);
+  min-width: 0;
+}
+.scenario-title {
+  font-size: var(--fs-h4);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+.scenario-description {
+  font-size: var(--fs-label);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Lista AI poslova: fiksna visina, skrol unutar kartice, zaglavlje ostaje gore (§7.4) */
+.job-table { height: var(--job-table-height); }
+.job-table thead tr th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.row-actions {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+.btn-icon {
+  width: var(--action-button-size);
+  height: var(--action-button-size);
+  min-height: var(--action-button-size);
+  padding: 0;
+  border-radius: var(--radius-sm);
+  background: var(--tone-bg);
+  color: var(--tone);
+}
+.btn-icon .q-icon { font-size: var(--action-icon-size); }
+/* vreme koje ne postoji u periodu: crveno „—“, poruka u tooltip-u */
+.cell-error {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--danger);
+  cursor: help;
+}
+.cell-error .q-icon { font-size: var(--fs-h3); }
+
+/* dijalog za posao: dve kolone, naziv i tip preko cele širine */
+.job-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  width: 100%;
+}
+.job-field {
+  align-items: stretch; /* polja preko cele kolone */
+  gap: var(--label-gap);
+  min-width: 0;
+}
+.job-field-wide { grid-column: span 2; }
+.job-form .kw-input { width: auto; }
+
+/* „Pokreni simulaciju“ desno ispod liste poslova */
+.run-row { justify-content: flex-end; }
+.run-slot { width: var(--settings-run-width); }
 
 /* tekst u boji tona; na kraju fajla, da ima prednost nad bojom teksta komponente */
 .text-tone { color: var(--tone); }
