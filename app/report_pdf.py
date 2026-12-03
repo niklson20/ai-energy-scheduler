@@ -6,6 +6,8 @@ boje iz theme.css (theme_var), pa se PDF ne razlikuje od stranice. Font DejaVu S
 (app/assets/fonts/, licenca u istom folderu) ima sva slova srpske latinice i znake ↓ ↑ − ₂ €.
 """
 
+import re
+
 from fpdf import FPDF
 from fpdf.fonts import FontFace
 
@@ -34,10 +36,18 @@ SECTION_GAP = 4  # razmak iznad naslova sekcije
 HEADING_KEEP = 15  # najmanje mesta ispod naslova sekcije; inače naslov ide na novu stranu
 SIZE_TITLE, SIZE_HEADING, SIZE_VALUE, SIZE_TEXT = 20, 13, 18, 10
 
+# razmak između broja i jedinice („990 kW“, „14,6 %“) koji ne sme da bude mesto preloma reda
+UNIT_SPACE = re.compile(r"(?<=\d) (?=(?:€|kWh|kW|kg|%|pp)(?!\w))")
+
 
 def pdf_filename(result: SimulationResult) -> str:
     """Naziv fajla po datumu početka perioda, npr. izvestaj_simulacije_2023-06-13.pdf."""
     return f"izvestaj_simulacije_{result.params.datum_od:%Y-%m-%d}.pdf"
+
+
+def _keep_units(text: str) -> str:
+    """Broj i jedinica ostaju u istom redu: razmak između njih postaje nerazdvojiv (U+00A0)."""
+    return UNIT_SPACE.sub("\u00a0", text)
 
 
 def _color(tone: str) -> str:
@@ -93,7 +103,7 @@ def _savings(pdf: FPDF, result: SimulationResult) -> None:
     _font(pdf, SIZE_TEXT + 1, bold=True)
     pdf.write(LINE, change.amount)
     _font(pdf, SIZE_TEXT + 1)
-    pdf.write(LINE, f" {change.text}")
+    pdf.write(LINE, f" {_keep_units(change.text)}")
     pdf.ln(LINE)
 
 
@@ -128,13 +138,13 @@ def _analysis(pdf: FPDF, result: SimulationResult) -> None:
         _font(pdf, SIZE_TEXT, bold=True)
         pdf.write(LINE, title)
         _font(pdf, SIZE_TEXT)
-        pdf.write(LINE, f" – {text}")
+        pdf.write(LINE, f" – {_keep_units(text)}")
         pdf.set_left_margin(MARGIN)
         pdf.ln(LINE + 1)
 
 
 def _conclusion(pdf: FPDF, result: SimulationResult) -> None:
-    text = conclusion(result)
+    text = _keep_units(conclusion(result))
     _font(pdf, SIZE_TEXT + 1)
     height = pdf.multi_cell(0, LINE, text, padding=3, dry_run=True, output="HEIGHT")
     _heading(pdf, CONCLUSION_TITLE, keep=height)  # naslov i tekst na istoj strani
