@@ -102,7 +102,7 @@ KPI paleta (iz slika, tokeni iz UI specifikacije):
 
 | Metrika | Ikona | Pozadina kartice | Boja ikone |
 |---|---|---|---|
-| Ukupan trošak energije | `savings` / `database` (novčići) | `--primary-soft` | `--primary` |
+| Ukupan trošak energije | `sym_o_database` (novčići) | `--primary-soft` | `--primary` |
 | Emisija CO₂ | `eco` (list) | `--optimized-soft` | `--optimized` |
 | Iskorišćenost solarne energije | `wb_sunny` | `--solar-soft` | `--solar` |
 | Vršna snaga iz mreže | `bolt` | `--grid-soft` | `--grid` |

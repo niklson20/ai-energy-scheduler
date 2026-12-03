@@ -69,7 +69,7 @@ Zaglavlje: „Podešavanja“ + podnaslov
   | Kolona | Sadržaj |
   |---|---|
   | Naziv posla | tekst |
-  | Tip | badge sa ikonom: Trening modela (`psychology`), Batch obrada (`database`), Evaluacija (`bar_chart`); boja teksta i ikone iz `00_plan.md` §1.9, a pozadina je svetla verzija iste boje |
+  | Tip | badge sa ikonom: Trening modela (`psychology`), Batch obrada (`sym_o_database`), Evaluacija (`bar_chart`); boja teksta i ikone iz `00_plan.md` §1.9, a pozadina je svetla verzija iste boje |
   | Snaga (kW) | broj |
   | Trajanje | „4 h“ |
   | Najranije pokretanje | datum i vreme, „24.06.2025 00:00“ |

@@ -53,7 +53,7 @@ Tehnologije — 3 pločice (cela širina)
 
   | # | Naslov | Opis | Ikona | Pozadina / boja |
   |---|---|---|---|---|
-  | 1 | 1. Analiza resursa | Solarna proizvodnja i cena energije | `database` | `--primary-soft` / `--primary` |
+  | 1 | 1. Analiza resursa | Solarna proizvodnja i cena energije | `sym_o_database` | `--primary-soft` / `--primary` |
   | 2 | 2. Greedy optimizacija | Raspored poslova prema rokovima i ograničenjima | `psychology` | `--optimized-soft` / `--optimized` |
   | 3 | 3. Pregled rezultata | Poređenje troška, emisija i solarne energije | `bar_chart` | `--secondary-soft` / `--secondary` |
 
