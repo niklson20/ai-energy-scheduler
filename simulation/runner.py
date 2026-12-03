@@ -8,13 +8,12 @@ Provera iz komandne linije:  python -m simulation.runner --scenario visok_solar
 
 import argparse
 import copy
-import math
 import sys
 from collections import Counter
 
 from simulation.balance import compute_balance
 from simulation.conclusions import conclusion, detailed_analysis
-from simulation.data_loader import load_inputs, validate_job
+from simulation.data_loader import load_inputs, validate_job, validate_max_grid_kw
 from simulation.formatting import (fmt_eur, fmt_kg, fmt_kw, fmt_pct, fmt_period, fmt_pp,
                                    fmt_time, plural)
 from simulation.metrics import compare, compute_metrics
@@ -28,9 +27,9 @@ from simulation.schedulers import greedy_schedule, naive_schedule
 def validate(params: SimulationParams, inputs: HourlyInputs) -> None:
     """Proverava limit mreže i poslove za izabrani period; sve greške javlja odjednom."""
     errors = []
-    if not math.isfinite(params.max_grid_kw) or params.max_grid_kw <= 0:
-        errors.append(f"Maksimalna snaga iz mreže mora biti broj > 0 kW "
-                      f"(dobijeno {str(params.max_grid_kw).replace('.', ',')}).")
+    grid_error = validate_max_grid_kw(params.max_grid_kw)
+    if grid_error:
+        errors.append(grid_error)
 
     # Broj sati perioda je broj redova u periodu (23 ili 25 na dan promene vremena),
     # nikada 24 × broj dana. Rok se ne skraćuje automatski.

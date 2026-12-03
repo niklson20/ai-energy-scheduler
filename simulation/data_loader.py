@@ -4,6 +4,7 @@ Greške se javljaju kao ValueError sa porukom na srpskom, koju UI prikazuje bez 
 """
 
 import csv
+import functools
 import math
 from datetime import date, datetime
 from pathlib import Path
@@ -31,6 +32,53 @@ def _read_csv(path: Path) -> tuple[list[str] | None, list[dict]]:
         raise ValueError(f"Fajl sa podacima ne postoji: {path}") from None
 
 
+@functools.cache  # fajl se ne menja dok aplikacija radi, a UI ga pita pri svakom prikazu
+def available_period() -> tuple[date, date]:
+    """Prvi i poslednji dan za koji postoje satni podaci (simulation_data.csv).
+
+    Koriste je load_inputs za proveru perioda i izbor perioda u UI-ju, koji zato ne čita
+    podatke sam i ne upisuje datume kao konstante (tasks/06_dashboard.md §6.2).
+    """
+    _, rows = _read_csv(SIMULATION_DATA_PATH)
+    return (datetime.fromisoformat(rows[0]["timestamp"]).date(),
+            datetime.fromisoformat(rows[-1]["timestamp"]).date())
+
+
+def _is_number(value) -> bool:
+    """Konačan broj (int ili float, ali ne bool); None je prazno polje ili tekst koji nije broj."""
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(value))
+
+
+def _limit_message(name: str, rule: str, value) -> str:
+    if value is None:  # prazno polje u UI-ju: nema vrednosti koja bi se navela
+        return f"{name} mora biti broj {rule}."
+    if _is_number(value) and float(value).is_integer():
+        value = int(value)  # polje u UI-ju daje float: −5.0 se prikazuje kao „-5“, ne „-5,0“
+    return f"{name} mora biti broj {rule} (dobijeno {str(value).replace('.', ',')})."
+
+
+def validate_max_grid_kw(value: float | None) -> str | None:
+    """Maksimalna snaga iz mreže mora biti broj > 0 kW; vraća poruku greške ili None.
+
+    Koriste je runner.validate i polje na Dashboard-u i Podešavanjima (form_controls.py),
+    pa se pravilo nigde ne kopira.
+    """
+    if _is_number(value) and value > 0:
+        return None
+    return _limit_message("Maksimalna snaga iz mreže", "> 0 kW", value)
+
+
+def validate_pv_installed_kw(value: float | None) -> str | None:
+    """Instalisana solarna snaga mora biti broj ≥ 0 kW; vraća poruku greške ili None.
+
+    Koriste je load_inputs i polje na Dashboard-u i Podešavanjima (form_controls.py).
+    """
+    if _is_number(value) and value >= 0:
+        return None
+    return _limit_message("Instalisana solarna snaga", "≥ 0 kW", value)
+
+
 def load_inputs(datum_od: date, datum_do: date, pv_installed_kw: float) -> HourlyInputs:
     """Satni ulazni podaci za period od datum_od do datum_do, uključujući oba dana.
 
@@ -40,17 +88,17 @@ def load_inputs(datum_od: date, datum_do: date, pv_installed_kw: float) -> Hourl
     if datum_od > datum_do:
         raise ValueError(f"Početni datum ({fmt_date(datum_od)}) je posle krajnjeg "
                          f"datuma ({fmt_date(datum_do)}).")
-    if not math.isfinite(pv_installed_kw) or pv_installed_kw < 0:
-        raise ValueError(f"Instalisana solarna snaga mora biti broj ≥ 0 kW "
-                         f"(dobijeno {str(pv_installed_kw).replace('.', ',')}).")
+    pv_error = validate_pv_installed_kw(pv_installed_kw)
+    if pv_error:
+        raise ValueError(pv_error)
 
-    _, rows = _read_csv(SIMULATION_DATA_PATH)
-    timestamps = [datetime.fromisoformat(row["timestamp"]) for row in rows]
-    first_day, last_day = timestamps[0].date(), timestamps[-1].date()
+    first_day, last_day = available_period()
     if datum_od < first_day or datum_do > last_day:
         raise ValueError(f"Period {fmt_period(datum_od, datum_do)} je van dostupnih podataka "
                          f"({fmt_period(first_day, last_day)}).")
 
+    _, rows = _read_csv(SIMULATION_DATA_PATH)
+    timestamps = [datetime.fromisoformat(row["timestamp"]) for row in rows]
     _, base_rows = _read_csv(BASE_LOAD_PATH)
     base_by_hour = {int(row["hour"]): float(row["base_load_kw"]) for row in base_rows}
 

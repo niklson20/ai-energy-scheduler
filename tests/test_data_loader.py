@@ -4,7 +4,9 @@ from datetime import date
 
 import pytest
 
-from simulation.data_loader import DATA_DIR, JOB_COLUMNS, load_inputs, load_jobs
+from simulation.data_loader import (DATA_DIR, JOB_COLUMNS, available_period, load_inputs,
+                                    load_jobs, validate_max_grid_kw,
+                                    validate_pv_installed_kw)
 from simulation.models import Job
 
 # base_load_profile.csv (data/README.md §4): 400 → 580 kW za 00–18 h (+10 kW/h),
@@ -90,6 +92,43 @@ def test_negativna_pv_snaga():
     # broj u poruci je u srpskom formatu (decimalni zarez)
     with pytest.raises(ValueError, match=r"\(dobijeno -1,5\)"):
         load_inputs(date(2023, 6, 13), date(2023, 6, 13), -1.5)
+
+
+def test_dostupni_period():
+    # data/README.md: realni podaci od 02.01.2023 do 31.12.2023
+    assert available_period() == (date(2023, 1, 2), date(2023, 12, 31))
+    # load_inputs prihvata krajnje dane tog opsega
+    first, last = available_period()
+    assert load_inputs(first, first, 0.0).timestamps[0].date() == first
+    assert load_inputs(last, last, 0.0).timestamps[-1].date() == last
+
+
+@pytest.mark.parametrize("value, message", [
+    (1000, None),
+    (0.5, None),
+    (0, "Maksimalna snaga iz mreže mora biti broj > 0 kW (dobijeno 0)."),
+    (0.0, "Maksimalna snaga iz mreže mora biti broj > 0 kW (dobijeno 0)."),  # polje u UI-ju daje float
+    (-5, "Maksimalna snaga iz mreže mora biti broj > 0 kW (dobijeno -5)."),
+    (float("nan"), "Maksimalna snaga iz mreže mora biti broj > 0 kW (dobijeno nan)."),
+    (float("inf"), "Maksimalna snaga iz mreže mora biti broj > 0 kW (dobijeno inf)."),
+    # prazno polje ili tekst koji nije broj (polje za broj u UI-ju tada daje None)
+    (None, "Maksimalna snaga iz mreže mora biti broj > 0 kW."),
+])
+def test_provera_limita_mreze(value, message):
+    assert validate_max_grid_kw(value) == message
+
+
+@pytest.mark.parametrize("value, message", [
+    (1000, None),
+    (0, None),  # bez solarne elektrane
+    (-5, "Instalisana solarna snaga mora biti broj ≥ 0 kW (dobijeno -5)."),
+    (-5.0, "Instalisana solarna snaga mora biti broj ≥ 0 kW (dobijeno -5)."),
+    (-1.5, "Instalisana solarna snaga mora biti broj ≥ 0 kW (dobijeno -1,5)."),
+    (float("nan"), "Instalisana solarna snaga mora biti broj ≥ 0 kW (dobijeno nan)."),
+    (None, "Instalisana solarna snaga mora biti broj ≥ 0 kW."),
+])
+def test_provera_instalisane_solarne_snage(value, message):
+    assert validate_pv_installed_kw(value) == message
 
 
 def test_ucitavanje_postojecih_skupova_poslova():

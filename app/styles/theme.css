@@ -73,7 +73,8 @@
   --overlay: rgba(15, 30, 52, 0.45);
 
   /* Tipografija (§4) */
-  --font-family: Inter, "Segoe UI", Arial, sans-serif;
+  /* bez Inter-a (00_plan.md §1.9): aplikacija ga ne učitava, a gde je dostupan, tekst se seče */
+  --font-family: "Segoe UI", Arial, sans-serif;
   --fs-h1: 28px;
   --fs-h2: 20px;
   --fs-h3: 16px;
@@ -147,6 +148,19 @@
   --gantt-label-width: 130px;
   --gantt-row-height: 30px;
   --gantt-bar-height: 20px;
+
+  /* Dashboard (tasks/06_dashboard.md) */
+  --param-padding: 14px; /* panel parametara (§8) */
+  --label-gap: 6px; /* labela – kontrola (§5.4) */
+  --kw-input-width: 176px; /* polje za kW je uže od kartice, kao na slici */
+  --run-button-height: 54px; /* „Pokreni simulaciju“ kao na slici (odluka autora; §8: 40 px) */
+  --run-icon-size: 22px;
+  --fs-conclusion: 15px; /* tekst Zaključka (tasks/06 §6.8: 13–15 px) */
+  /* zakljucak_kartica.png: fajl ima prazan gornji deo, pa je okvir veći od ≈ 200 × 140 px
+     (ilustracije_promptovi.md), kako bi vidljivi crtež bio kao na dashboard.png (odluka autora) */
+  --conclusion-image-width: 240px;
+  --conclusion-image-height: 168px;
+  --dialog-width: 440px;
 }
 
 /* --- Osnova --- */
@@ -601,6 +615,166 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
 .q-table td { border-color: var(--border-light); }
 .q-table tbody tr:hover > td { background: var(--bg-surface-hover); }
 .q-table tbody tr:hover > td:before { background: none; }
+
+/* --- Kontrole parametara (form_controls.py; Dashboard i Podešavanja) --- */
+
+.field-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.field-label-icon {
+  font-size: var(--card-icon-size);
+  color: var(--primary);
+}
+.field-icon {
+  font-size: var(--card-icon-size);
+  color: var(--text-secondary);
+}
+.period-input .q-field__prepend .field-icon { color: var(--primary); }
+.period-input .q-field__control,
+.period-input .q-field__native { cursor: pointer; }
+/* polje je samo za čitanje (bira se u kalendaru), ali izgleda kao obično polje, kao na slici */
+.period-input .q-field__control:before { border-style: solid; }
+.field-hint {
+  font-size: var(--fs-caption);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+/* polje za kW: sufiks u sivom delu desno, uz desnu ivicu polja */
+.kw-input { width: var(--kw-input-width); }
+.kw-input .q-field__control { padding-right: 0; }
+.kw-input .q-field__suffix {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-3);
+  background: var(--bg-surface-muted);
+  border-left: 1px solid var(--border);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  color: var(--text-secondary);
+}
+.kw-input input::-webkit-inner-spin-button,
+.kw-input input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.kw-input input { -moz-appearance: textfield; }
+/* poruka greške ispod polja može imati više redova */
+.q-field__messages { white-space: normal; line-height: 1.4; }
+
+/* potvrdni dijalog (tasks/07 §7.2–7.3) */
+.dialog-card {
+  width: var(--dialog-width);
+  padding: var(--space-6);
+  gap: var(--space-5);
+  border-radius: var(--radius-modal);
+  box-shadow: var(--shadow-dropdown);
+}
+.dialog-text {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+.dialog-actions {
+  width: 100%;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+/* obaveštenje (ui.notify) sa porukom u više redova, npr. greška simulacije */
+.notify-lines .q-notification__message { white-space: pre-line; }
+
+/* --- Dashboard (tasks/06_dashboard.md) --- */
+
+/* kvadratno dugme sa zupčanikom u zaglavlju (§6.1) */
+.btn-square {
+  width: var(--button-height);
+  height: var(--button-height);
+  min-height: var(--button-height);
+  padding: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  color: var(--primary);
+}
+.btn-square:hover { background: var(--bg-surface-hover); }
+
+/* red parametara: pet zasebnih kartica iste visine, poravnatih sa KPI karticama (§6.2) */
+.param-row {
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--card-gap);
+}
+.param-row > .card {
+  flex: 1 1 0;
+  padding: var(--param-padding);
+  gap: var(--label-gap);
+}
+.param-card > .field-label { margin-bottom: var(--space-1); }
+/* naziv scenarija prelazi u drugi red, kao na slici */
+.scenario-select .q-field__control { height: auto; }
+.scenario-select .q-field__native > span {
+  white-space: normal;
+  line-height: 1.4;
+  padding: var(--space-1) 0;
+}
+.run-card {
+  display: flex;
+  align-items: center;
+  background: var(--primary-soft);
+  border-color: color-mix(in srgb, var(--primary) 15%, transparent);
+}
+.btn-run {
+  width: 100%;
+  min-height: var(--run-button-height);
+}
+.btn-run .q-btn__content {
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+}
+.btn-run .q-icon { font-size: var(--run-icon-size); }
+.btn-spinner { color: var(--text-inverse); }
+
+/* grafikoni u dve jednake kolone (§5.3) */
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--section-gap) var(--card-gap);
+}
+
+/* Zaključak preko cele širine, ilustracija uz donju desnu ivicu (§6.8, §15) */
+.conclusion-card {
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--space-4);
+  overflow: hidden;
+  background: var(--optimized-soft);
+  border-color: color-mix(in srgb, var(--optimized) 25%, transparent);
+}
+.conclusion-card .card-icon {
+  font-size: var(--kpi-icon-size);
+  color: var(--optimized);
+}
+.conclusion-body {
+  flex: 1;
+  min-width: 0;
+  gap: var(--space-2);
+}
+.conclusion-text {
+  font-size: var(--fs-conclusion);
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+.conclusion-image {
+  align-self: flex-end;
+  margin: 0 calc(-1 * var(--card-padding)) calc(-1 * var(--card-padding)) 0;
+}
 
 /* tekst u boji tona; na kraju fajla, da ima prednost nad bojom teksta komponente */
 .text-tone { color: var(--tone); }
