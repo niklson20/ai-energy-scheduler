@@ -42,6 +42,7 @@ Kartica sa ikonom `settings` i naslovom „Osnovne informacije“. Tri reda razd
   - naslov „Ušteda u troškovima“;
   - velika vrednost (≈ 40 px / 700): strelica nadole `--optimized` + procenat uštede, npr. „↓ 18,7 %“;
   - ispod: „94,70 € u odnosu na naivni raspored“ (iznos podebljan).
+- Ako je Greedy jeftiniji, ali ima nezavršenih poslova: naslov „Promena troškova“, a pozadina, strelica i procenat ostaju kao u povoljnom slučaju (isto kao KPI kartica troška). Ispod piše „65,92 € manje u odnosu na naivni raspored“, bez dodatne napomene, jer razliku objašnjavaju Detaljna analiza i Zaključak. Reč „ušteda“ se ne koristi, jer naivni raspored plaća i poslove koje Greedy nije pokrenuo, pa manji trošak nije ušteda za isti obavljeni posao (OP-7, odluka autora). To se dešava u scenarijima „Dan sa smanjenim solarnim prinosom“ (4 nezavršena posla) i „Povećan broj poslova i kratki rokovi“ (11 poslova).
 - Ako je Greedy skuplji: naslov „Promena troškova“, strelica nagore u `--danger`, pozadina `--danger-bg` i tekst „… više u odnosu na naivni raspored“. Ne prikazivati negativnu uštedu kao uštedu.
 - Ako su troškovi jednaki: naslov „Bez promene troškova“, pozadina `--bg-surface-muted`, vrednost „0 %“ u `--text-muted`, bez strelice (`00_plan.md` §1.4).
 
@@ -79,6 +80,7 @@ Kartica sa ikonom `bar_chart` i naslovom „Sažetak rezultata“. Pet redova ra
 - Traka preko cele širine sa pozadinom `--optimized-soft`.
 - Levo: velika zelena ikona `check_circle` i naslov „Zaključak“ (≈ 28 px / 700). Zatim tanka vertikalna linija, pa tekst iz `conclusions.conclusion(result)` (≈ 16 px).
 - Desno: ilustracija `app/assets/images/zakljucak_traka.png` (vetrenjače i solarni paneli), poravnata dole desno.
+- Traka je posebna sekcija Izveštaja, kao na slici, a ne kartica „Zaključak“ sa Dashboard-a (`06_dashboard.md` §6.8), pa se ne krši pravilo „Ista komponenta na svim stranicama“ (`00_plan.md` §1.9). Tekst je isti, iz `conclusions.conclusion(result)`, a kartica na Dashboard-u ostaje nepromenjena (odluka autora).
 
 ### 9.8. Preuzmi PDF
 
@@ -90,6 +92,7 @@ Kartica sa ikonom `bar_chart` i naslovom „Sažetak rezultata“. Pet redova ra
 ### 9.9. Stanja
 
 - Bez rezultata: zaglavlje (dugme disabled) i `empty_state()`.
+- Izveštaj prati stanje kao Rezultati (`08_rezultati.md` §8.7): mali `ui.timer` (npr. svakih 0,5 s) poredi `state.last_result` identitetom (`is`) sa prikazanim i, samo kada se promeni, osveži sadržaj i dugme „Preuzmi PDF“. Izveštaj nema badge, pa ne prati status. Kada se simulacija pokrenuta na drugoj stranici ili u drugoj kartici pregledača završi, novi izveštaj se prikaže bez ponovnog učitavanja stranice. Tokom simulacije i posle greške ostaje prethodni izveštaj (ili `empty_state()`), bez nove poruke. Bez promene rezultata ništa se ne pravi ponovo (odluka autora).
 
 ---
 
