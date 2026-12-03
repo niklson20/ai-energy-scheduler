@@ -40,7 +40,7 @@ Tehnologije — 3 pločice (cela širina)
   | Solarna proizvodnja | `wb_sunny` | `--solar-soft` / `--solar` |
   | Cena električne energije | `bolt` | `--grid-soft` / `--grid` |
   | Rokovi poslova | `calendar_month` | `--optimized-soft` / `--optimized` |
-  | Ograničenja snage mreže | `cell_tower` / `electrical_services` | `--primary-soft` / `--primary` |
+  | Ograničenja snage mreže | `cell_tower` | `--primary-soft` / `--primary` |
 
 ### 10.3. Ilustracija
 
@@ -65,6 +65,7 @@ Tehnologije — 3 pločice (cela širina)
   - NiceGUI — `--optimized-soft`, logo `app/assets/images/logo_nicegui.svg`;
   - Tailwind CSS — `--secondary-soft`, logo `app/assets/images/logo_tailwind.svg`.
 - Logotipi se **ne generišu**, već se preuzimaju zvanični SVG fajlovi (vidi `ilustracije_promptovi.md`).
+- Logotipi se prikazuju onakvi kakvi su zvanični fajlovi, bez bojenja. Zvanični NiceGUI logo je crn, pa ostaje crn, iako je na slici plav (`00_plan.md` §1.9).
 
 ---
 
@@ -73,5 +74,5 @@ Tehnologije — 3 pločice (cela širina)
 - [ ] Raspored 2 + 1 + 1 kartica: kao na slici, ali bez kartice „Moguće integracije“, a „Tehnologije“ zauzima ceo donji red.
 - [ ] Svi tekstovi doslovno kao u ovom fajlu.
 - [ ] Četiri oznake u „Cilju projekta“ i tri koraka sa strelicama u „Kako funkcioniše?“.
-- [ ] Ilustracija data centra i logotipi tehnologija na svojim mestima.
+- [ ] Ilustracija data centra i logotipi tehnologija na svojim mestima (NiceGUI logo crn, kao zvanični fajl).
 - [ ] Nema dodatnih sekcija i nema pominjanja integracija.
