@@ -15,8 +15,8 @@ from nicegui import run as nicegui_run  # „run“ je ime funkcije ovog modula
 
 from simulation.models import Job, SimulationParams, SimulationResult
 from simulation.runner import run_simulation
-from simulation.scenarios import (DEFAULT_MAX_GRID_KW, DEFAULT_PV_INSTALLED_KW, get_scenario,
-                                  jobs_for_period)
+from simulation.scenarios import (DEFAULT_MAX_GRID_KW, DEFAULT_PV_INSTALLED_KW, SCENARIOS,
+                                  get_scenario, jobs_for_period)
 
 # statusi simulacije, tekstovi iz UI specifikacije §7
 STATUS_READY = "Spremna za simulaciju"
@@ -26,6 +26,8 @@ STATUS_ERROR = "Greška simulacije"
 
 # scenario izabran pri pokretanju, kao na slikama Dashboard-a i Podešavanja
 INITIAL_SCENARIO_ID = "visok_solar"
+# naziv kada scenario_id nije postavljen (posle bilo kakve izmene), na Dashboard-u i Izveštaju
+CUSTOM_SCENARIO = "Prilagođeno"
 
 # Period, scenario i poslove postavlja select_scenario na dnu modula; limit mreže i instalisana
 # solarna snaga su podrazumevane vrednosti iz OP-6.
@@ -42,6 +44,11 @@ error: str | None = None  # poruka poslednje greške simulacije
 queued_warnings: list[str] = []
 
 JOB_ID_PATTERN = re.compile(r"AI-(\d+)")  # format ID-a iz CSV-a; sufiks dana (AI-001-2) se ne računa
+
+
+def scenario_name(scenario_id: str | None) -> str:
+    """Naziv scenarija, ili „Prilagođeno“ ako je posle izbora scenarija nešto menjano (tasks/05 §5.6)."""
+    return CUSTOM_SCENARIO if scenario_id is None else SCENARIOS[scenario_id]["naziv"]
 
 
 def select_scenario(scenario_id: str) -> None:

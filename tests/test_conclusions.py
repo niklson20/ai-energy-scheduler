@@ -3,7 +3,7 @@
 Svaki primer ima 2–3 sata; očekivane vrednosti su izračunate u komentarima po 00_plan.md §1.3–1.5.
 """
 
-from simulation.conclusions import conclusion, detailed_analysis
+from simulation.conclusions import CostChange, conclusion, cost_change, detailed_analysis
 from tests.helpers import make_inputs, make_job, simulate
 
 
@@ -227,3 +227,54 @@ def test_bez_upozorenja_nema_stavke_upozorenje():
     result = povoljan_slucaj()
     assert result.warnings == []
     assert all(title != "Upozorenje" for _, title, _ in detailed_analysis(result))
+
+
+# --- Kartica uštede na Izveštaju (tasks/09_izvestaj.md §9.3) ---
+
+def test_kartica_ustede_povoljan_slucaj():
+    # povoljan_slucaj: trošak 80 → 40 € (−50 %), svi poslovi pokrenuti
+    assert cost_change(povoljan_slucaj()) == CostChange(
+        "Ušteda u troškovima", "50,0 %", "40,00 €", "u odnosu na naivni raspored", True)
+
+
+def test_kartica_ustede_nezavrseni_poslovi():
+    # nezavrseni_posao: trošak 50 → 30 € (−40 %), ali Greedy nije pokrenuo posao A (OP-7):
+    # bez reči „ušteda“
+    assert cost_change(nezavrseni_posao()) == CostChange(
+        "Promena troškova", "40,0 %", "20,00 €", "manje u odnosu na naivni raspored", True)
+
+
+def test_kartica_ustede_greedy_skuplji():
+    # povoljan_slucaj sa zamenjenim rasporedima: trošak 40 → 80 € (+100 %)
+    result = povoljan_slucaj()
+    result.naive, result.greedy = result.greedy, result.naive
+    assert cost_change(result) == CostChange(
+        "Promena troškova", "100,0 %", "40,00 €", "više u odnosu na naivni raspored", False)
+
+
+def test_kartica_ustede_jednaki_troskovi():
+    # test_bez_promene: oba rasporeda koštaju (100 + 100) kW × 1 h × 0,1 €/kWh = 20 €
+    inputs = make_inputs(pv=[0], price=[0.1], co2=[100], base=[100])
+    result = simulate(inputs, [make_job("A", 100, 1, 0, 1)], 1000)
+    assert cost_change(result) == CostChange(
+        "Bez promene troškova", "0 %", "0,00 €", "u odnosu na naivni raspored", None)
+
+
+def test_kartica_ustede_naivni_trosak_nula():
+    # Osnovna 0 kW, PV = [0, 200], cena 0,1 €/kWh. Posao A: 100 kW, 1 h, prozor 0–2.
+    # Raspored sa A u 0: mreža [100, 0] → 10 €; raspored sa A u 1 (solar): mreža [0, 0] → 0 €.
+    # Zamenjeni rasporedi: naivni 0 €, Greedy 10 € → procenat se ne računa (00_plan.md §1.4)
+    inputs = make_inputs(pv=[0, 200], price=[0.1, 0.1], co2=[100, 100], base=[0, 0])
+    result = simulate(inputs, [make_job("A", 100, 1, 0, 2)], 1000)
+    result.naive, result.greedy = result.greedy, result.naive
+    assert result.naive.metrics.total_cost_eur == 0
+    assert cost_change(result) == CostChange(
+        "Promena troškova", "—", "10,00 €", "više u odnosu na naivni raspored", False)
+
+
+def test_kartica_ustede_oba_troska_nula():
+    # test_nezavrseni_poslovi_bez_promene: cena 0, pa su oba troška 0 € → bez promene, „—“
+    inputs = make_inputs(pv=[0], price=[0], co2=[0], base=[100])
+    result = simulate(inputs, [make_job("A", 100, 1, 0, 1)], 150)
+    assert cost_change(result) == CostChange(
+        "Bez promene troškova", "—", "0,00 €", "u odnosu na naivni raspored", None)

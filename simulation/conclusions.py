@@ -5,12 +5,46 @@ upisano), a nepovoljan ishod se opisuje onakav kakav jeste, bez ulepšavanja.
 Promene se uzimaju iz metrics.compare: iskorišćenost solara u pp, ostalo u % (00_plan.md §1.4).
 """
 
+from dataclasses import dataclass
+
 from simulation.formatting import fmt_eur, fmt_kg, fmt_kw, fmt_kwh, fmt_pct, fmt_pp, plural
 from simulation.metrics import MetricComparison, compare
 from simulation.models import STATUS_UNSCHEDULED, SimulationResult
 
 STATUS_OK = "ok"
 STATUS_WARNING = "upozorenje"
+
+
+@dataclass
+class CostChange:
+    """Tekst kartice uštede na Izveštaju i u PDF-u (tasks/09_izvestaj.md §9.3)."""
+    title: str  # „Ušteda u troškovima“, „Promena troškova“ ili „Bez promene troškova“
+    value: str  # procenat bez znaka („14,6 %“), „0 %“ ili „—“ kada se ne računa
+    amount: str  # iznos razlike bez znaka, npr. „188,20 €“ (prikazuje se podebljano)
+    text: str  # nastavak posle iznosa, npr. „u odnosu na naivni raspored“
+    favorable: bool | None  # iz metrics.compare; None ako troškovi nisu promenjeni
+
+
+def cost_change(result: SimulationResult) -> CostChange:
+    """Promena ukupnog troška Greedy rasporeda u odnosu na naivni (tasks/09 §9.3).
+
+    Reč „ušteda“ se koristi samo kada je Greedy jeftiniji i pokrenuo je sve poslove. Ako ima
+    nezavršenih poslova, naivni raspored plaća i njih, pa manji trošak nije ušteda za isti
+    obavljeni posao (OP-7). Procenat se ne računa kada je naivni trošak 0 € (00_plan.md §1.4).
+    """
+    change = compare(result.naive.metrics, result.greedy.metrics)["total_cost_eur"]
+    amount = fmt_eur(abs(change.difference))
+    if change.favorable is None:  # bez promene: „0 %“ (ili „—“ kada je naivni trošak 0 €)
+        return CostChange("Bez promene troškova", fmt_pct(change.difference_pct, signed=True),
+                          amount, "u odnosu na naivni raspored", None)
+    value = fmt_pct(None if change.difference_pct is None else abs(change.difference_pct))
+    if not change.favorable:
+        return CostChange("Promena troškova", value, amount, "više u odnosu na naivni raspored",
+                          False)
+    if result.greedy.metrics.unscheduled_count > 0:
+        return CostChange("Promena troškova", value, amount, "manje u odnosu na naivni raspored",
+                          True)
+    return CostChange("Ušteda u troškovima", value, amount, "u odnosu na naivni raspored", True)
 
 
 def _hours(n: int) -> str:

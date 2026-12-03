@@ -2,3 +2,4 @@ pandas
 requests
 pytest
 nicegui
+fpdf2

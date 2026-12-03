@@ -170,6 +170,22 @@
   --action-button-size: 28px; /* mala kvadratna dugmad u koloni „Akcije“ */
   --action-icon-size: 16px;
   --settings-run-width: 280px; /* „Pokreni simulaciju“ desno ispod liste, širine kao na slici */
+
+  /* Izveštaj (tasks/09_izvestaj.md) */
+  --report-top-columns: 5fr 7fr; /* Osnovne informacije | Ušteda, širine kao na slici */
+  --report-middle-columns: 2fr 3fr; /* Sažetak rezultata | Poređenje, širine kao na slici */
+  --report-label-width: 190px; /* kolona labela u Osnovnim informacijama */
+  --summary-icon-width: 56px; /* obojeni pravougaonik sa ikonom u Sažetku rezultata */
+  --summary-icon-height: 32px;
+  --fs-savings: 40px; /* procenat na kartici uštede (§9.3: ≈ 40 px / 700) */
+  --conclusion-icon-size: 44px; /* ikona trake Zaključak */
+  /* ilustracije: fajlovi imaju providne ivice, pa su okviri veći od ilustracije_promptovi.md
+     (≈ 130 × 110 i ≈ 420 × 120 px), kako bi vidljivi crtež bio kao na slici */
+  --savings-image-width: 180px;
+  --savings-image-height: 156px;
+  --report-conclusion-image-width: 504px;
+  --report-conclusion-image-height: 144px;
+  --report-conclusion-image-space: 360px; /* deo trake koji zauzima vidljivi crtež */
 }
 
 /* --- Osnova --- */
@@ -207,6 +223,7 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
 .tone-danger    { --tone: var(--danger);     --tone-bg: var(--danger-bg); }
 .tone-muted     { --tone: var(--text-muted); --tone-bg: var(--bg-surface-muted); }
 .tone-secondary { --tone: var(--secondary);  --tone-bg: var(--secondary-soft); }
+.tone-warning   { --tone: var(--warning);    --tone-bg: var(--warning-bg); }
 
 .dot {
   width: var(--space-2);
@@ -903,6 +920,157 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
 /* „Pokreni simulaciju“ desno ispod liste poslova */
 .run-row { justify-content: flex-end; }
 .run-slot { width: var(--settings-run-width); }
+
+/* --- Izveštaj (tasks/09_izvestaj.md) --- */
+
+/* 2 + 2 kartice, širine kolona kao na slici; kartice u redu su iste visine */
+.report-grid {
+  display: grid;
+  gap: var(--section-gap) var(--card-gap);
+}
+.report-grid-top { grid-template-columns: var(--report-top-columns); }
+.report-grid-middle { grid-template-columns: var(--report-middle-columns); }
+
+/* Osnovne informacije: ikona, labela, vrednost; redovi razdvojeni tankim linijama (§9.2) */
+.info-row {
+  display: grid;
+  grid-template-columns: var(--card-icon-size) var(--report-label-width) 1fr;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--table-row-height);
+  color: var(--text-primary);
+}
+.info-row + .info-row { border-top: 1px solid var(--border-light); }
+
+/* redovi Sažetka i Detaljne analize: ikona levo, linija samo ispod teksta, kao na slici */
+.line-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.line-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.line-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--table-row-height);
+  color: var(--text-primary);
+}
+.line-row + .line-row .line-body { border-top: 1px solid var(--border-light); }
+.summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--summary-icon-width);
+  height: var(--summary-icon-height);
+  border-radius: var(--radius-md);
+  background: var(--tone-bg);
+  color: var(--tone);
+  font-size: var(--kpi-icon-size);
+}
+.summary-value {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.analysis-icon {
+  font-size: var(--kpi-icon-size);
+  color: var(--tone);
+}
+
+/* kartica uštede: ilustracija, vertikalna linija, sadržaj; boja iz tona (§9.3) */
+.savings-card {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-6);
+  background: var(--tone-bg);
+  border-color: color-mix(in srgb, var(--tone) 25%, transparent);
+}
+.savings-body {
+  gap: var(--space-2);
+  min-width: 0;
+  padding-left: var(--space-6);
+  border-left: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+}
+.savings-title {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+.savings-value {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  font-size: var(--fs-savings);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.savings-value .q-icon { color: var(--tone); }
+.savings-value-muted { color: var(--text-muted); } /* „0 %“ i „—“ (§9.3) */
+.savings-text {
+  font-size: var(--fs-h3);
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+/* traka Zaključak preko cele širine; ilustracija uz donju desnu ivicu (§9.7) */
+.report-conclusion {
+  position: relative;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: var(--report-conclusion-image-height);
+  padding: var(--space-4) var(--space-6);
+  overflow: hidden;
+  background: var(--optimized-soft);
+  border-color: color-mix(in srgb, var(--optimized) 25%, transparent);
+}
+.report-conclusion-title {
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-right: var(--space-6);
+  border-right: 1px solid color-mix(in srgb, var(--optimized) 35%, transparent);
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+.report-conclusion-title .q-icon {
+  font-size: var(--conclusion-icon-size);
+  color: var(--optimized);
+}
+.report-conclusion-text {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-h3);
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+/* mesto za vidljivi crtež; sama ilustracija stoji u donjem desnom uglu trake */
+.report-conclusion-image {
+  align-self: stretch;
+  flex-shrink: 0;
+  width: var(--report-conclusion-image-space);
+}
+.report-conclusion-image > * {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
 
 /* tekst u boji tona; na kraju fajla, da ima prednost nad bojom teksta komponente */
 .text-tone { color: var(--tone); }

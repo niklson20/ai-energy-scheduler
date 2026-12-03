@@ -29,10 +29,9 @@ def kpi_cards(result: SimulationResult, comparison: bool = True) -> None:
 
 def kpi_card(result: SimulationResult, metric: str, comparison: bool = True) -> None:
     """KPI kartica za jedan pokazatelj Greedy rasporeda (`metric` je ključ iz KPI)."""
-    name, icon, tone, fmt = KPI[metric]
+    name, _, _, fmt = KPI[metric]
     value = getattr(result.greedy.metrics, metric)
-    if metric == "unscheduled_count":
-        icon, tone = ("check_circle", "tone-success") if value == 0 else ("error", "tone-danger")
+    icon, tone = kpi_icon(metric, value)
 
     with ui.row().classes(f"kpi-card {tone}"):
         ui.icon(icon).classes("kpi-icon")
@@ -46,18 +45,38 @@ def kpi_card(result: SimulationResult, metric: str, comparison: bool = True) -> 
                 _note(result, metric)
 
 
-def _change(metric: str, change: MetricComparison) -> None:
-    """Strelica i promena u odnosu na naivni raspored: zelena ako je povoljna, crvena ako nije,
-    siva bez strelice ako promene nema ili se ne računa (00_plan.md §1.4)."""
+def kpi_icon(metric: str, value: float | None) -> tuple[str, str]:
+    """Ikona i ton pokazatelja iz KPI; za Nezavršene poslove zavise od broja (tasks/05 §5.8).
+    Isto i na KPI karticama i u Sažetku rezultata na Izveštaju."""
+    if metric == "unscheduled_count":
+        return ("check_circle", "tone-success") if value == 0 else ("error", "tone-danger")
+    _, icon, tone, _ = KPI[metric]
+    return icon, tone
+
+
+def change_display(metric: str, change: MetricComparison) -> tuple[str, str, str | None]:
+    """Promena u odnosu na naivni raspored kao (tekst, ton, ikona strelice ili None).
+
+    Zelena ako je povoljna, crvena ako nije, siva bez strelice ako promene nema ili se ne
+    računa (00_plan.md §1.4). Iskorišćenost solara je u procentnim poenima, ostalo u %.
+    Isto pravilo koriste KPI kartica i badge „Poboljšanje“ na Izveštaju i u PDF-u.
+    """
     if metric == "solar_utilization_pct":
         text = fmt_pp(change.difference)  # procentni poeni
     else:
         text = fmt_pct(change.difference_pct, signed=True)
-    neutral = change.favorable is None or text == MISSING
-    tone = "tone-muted" if neutral else ("tone-success" if change.favorable else "tone-danger")
+    if change.favorable is None or text == MISSING:
+        return text, "tone-muted", None
+    arrow = "arrow_downward" if change.difference < 0 else "arrow_upward"
+    return text, "tone-success" if change.favorable else "tone-danger", arrow
+
+
+def _change(metric: str, change: MetricComparison) -> None:
+    """Strelica i promena pored vrednosti (change_display)."""
+    text, tone, arrow = change_display(metric, change)
     with ui.element("div").classes(f"kpi-change {tone}"):
-        if not neutral:
-            ui.icon("arrow_downward" if change.difference < 0 else "arrow_upward")
+        if arrow:
+            ui.icon(arrow)
         ui.label(text)
 
 

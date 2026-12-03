@@ -26,8 +26,6 @@ from simulation.scenarios import SCENARIOS
 TITLE = "Energetski svesno raspoređivanje AI poslova"
 SUBTITLE = ("Optimizacija rasporeda za niže troškove, manju emisiju i efikasnije korišćenje "
             "solarne energije")
-# naziv kada scenario_id nije postavljen (posle bilo kakve izmene), isti kao na Izveštaju
-CUSTOM_SCENARIO = "Prilagođeno"
 
 
 def param_card(icon: str, label: str) -> ui.column:
@@ -75,7 +73,7 @@ def dashboard_page() -> None:
             .props("outlined dense hide-bottom-space options-dense dropdown-icon=expand_more") \
             .classes("scenario-select")
         if state.params.scenario_id is None:  # „Prilagođeno“ se prikazuje, ali nije opcija
-            select.props["display-value"] = CUSTOM_SCENARIO
+            select.props["display-value"] = state.CUSTOM_SCENARIO
 
     @ui.refreshable
     def results() -> None:
