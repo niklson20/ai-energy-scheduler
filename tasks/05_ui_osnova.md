@@ -24,7 +24,7 @@ Ta pravila važe za sve UI faze (05–10).
 ### 5.2. Tema — `app/styles/theme.css`
 
 - Sve CSS promenljive iz UI specifikacije §3 (boje), §4 (tipografija), §5.4 (razmaci) i §5.5 (radius, senke), na jednom mestu.
-- Font Inter sa fallback-om (§4.1), bez komplikovanog učitavanja fontova.
+- Font Segoe UI sa fallback-om Arial, sans-serif, bez komplikovanog učitavanja fontova (`00_plan.md` §1.9; UI specifikacija §4.1 navodi Inter).
 - Mali broj klasa: `.card`, `.kpi-value`, stilovi dugmadi (primary, outline, danger), inputa, badge-a i tabele (§17).
 - Dodatne svetle pozadine sa slika koje već postoje kao tokeni: `--primary-soft`, `--optimized-soft`, `--solar-soft`, `--grid-soft`, `--success-bg`, `--secondary-soft`. Ne uvoditi nove HEX vrednosti.
 

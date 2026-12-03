@@ -40,13 +40,19 @@ Pet **zasebnih** belih kartica iste visine u jednom redu. Svaka ima ikonu i labe
 
 | # | Ikona | Labela | Kontrola |
 |---|---|---|---|
-| 1 | `calendar_month` | Period simulacije | izbor opsega datuma (prikaz „24.06.2025 – 25.06.2025“ sa ikonom kalendara levo i strelicom desno); dozvoljeni samo datumi iz dostupnih podataka; ispod kontrole mali sivi natpis „Dostupni podaci: 2023.“ (`00_plan.md` §1.9); promena perioda pravi novu listu poslova iz dnevnog skupa scenarija, isto kao na Podešavanjima (`07_podesavanja.md` §7.2, OP-4, uključujući potvrdu ako su poslovi ručno menjani) |
+| 1 | `calendar_month` | Period simulacije | izbor opsega datuma (prikaz „24.06.2025 – 25.06.2025“ sa ikonom kalendara levo i strelicom desno); dozvoljeni samo datumi iz dostupnih podataka, a opseg daje mala funkcija u `simulation/data_loader.py` (npr. `available_period()`), koju koristi i `load_inputs`; UI ne čita podatke sam i ne upisuje datume kao konstante (odluka autora); ispod kontrole mali sivi natpis „Dostupni podaci: 2023.“ (`00_plan.md` §1.9); promena perioda pravi novu listu poslova iz dnevnog skupa scenarija, isto kao na Podešavanjima (`07_podesavanja.md` §7.2, OP-4, uključujući potvrdu ako su poslovi ručno menjani) |
 | 2 | `bolt` | Maks. snaga iz mreže | numeričko polje sa sufiksom „kW“ u sivom delu desno |
 | 3 | `solar_power` | Instalisana solarna snaga | numeričko polje sa sufiksom „kW“ (`00_plan.md` §1.9) |
-| 4 | `science` | Scenario | padajuća lista sa tri scenarija (`00_plan.md` §1.6); izbor postavlja predloženi period i skup poslova scenarija, isto kao na Podešavanjima (`07_podesavanja.md` §7.3, uključujući potvrdu ako su poslovi ručno menjani) |
+| 4 | `science` | Scenario | padajuća lista sa tri scenarija (`00_plan.md` §1.6); izbor postavlja predloženi period i skup poslova scenarija, isto kao na Podešavanjima (`07_podesavanja.md` §7.3, uključujući potvrdu ako su poslovi ručno menjani); kada je `params.scenario_id` `None` (posle izmene perioda, limita, PV snage ili poslova, `05_ui_osnova.md` §5.6), u listi piše „Prilagođeno“, isti naziv kao na Izveštaju (`09_izvestaj.md` §9.2); „Prilagođeno“ nije opcija koja se može izabrati, a izbor bilo kog scenarija (i istog kao poslednji) ponovo postavlja scenario (odluka autora) |
 | 5 | — | — | kartica sa svetloplavom pozadinom (`--primary-soft`) i velikim primarnim dugmetom „▶ Pokreni simulaciju“ preko cele kartice |
 
 Dugme tokom simulacije: disabled, spinner i tekst „Simulacija u toku...“ (UI specifikacija §8). Neispravan unos: crvena ivica i kratka poruka ispod polja.
+
+Validacija polja (odluka autora):
+
+- Pravila za „Maks. snaga iz mreže“ (> 0 kW) i „Instalisana solarna snaga“ (≥ 0 kW) izdvajaju se iz `runner.validate` i `load_inputs` u male funkcije u `simulation/` (npr. u `data_loader.py`, pored `validate_job`), sa istim porukama i sa testovima. Koriste ih `runner.validate`, `load_inputs` i `form_controls.py`, koji prikazuje poruku ispod polja. Pravila se ne kopiraju u UI.
+- Prazno polje ili tekst koji nije broj je takođe neispravan unos.
+- Neispravna vrednost se ne upisuje u `state.params`. Dok je bilo koje polje u redu parametara neispravno, dugme „Pokreni simulaciju“ je disabled (stil disabled iz UI specifikacije §8).
 
 ### 6.3. KPI kartice (Greedy raspored, poređenje sa naivnim)
 
