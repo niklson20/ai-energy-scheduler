@@ -12,15 +12,14 @@ from collections.abc import Callable
 from nicegui import ui
 
 from app import state
-from app.components.charts import (JOB_TYPES, add_job_type_badge_slot, hour_start,
-                                   job_type_badge_cell)
+from app.components.charts import JOB_TYPES, add_job_type_badge_slot, hour_start, job_cells
 from app.components.form_controls import (confirm, field_label, kw_input, period_input,
                                           replace_jobs, run_button)
 from app.components.page_header import page_header
 from app.layout import card, card_header, page_layout
 from simulation.data_loader import (job_field_errors, load_inputs, validate_max_grid_kw,
                                     validate_pv_installed_kw)
-from simulation.formatting import fmt_datetime, fmt_kw
+from simulation.formatting import fmt_datetime
 from simulation.models import HourlyInputs, Job
 from simulation.scenarios import SCENARIOS
 
@@ -106,16 +105,12 @@ def job_errors(job: Job, inputs: HourlyInputs) -> dict[str, str]:
 
 
 def job_row(job: Job, inputs: HourlyInputs) -> dict:
-    """Red tabele: vrednosti formatirane funkcijama iz simulation/formatting.py."""
+    """Red tabele: ćelije zajedničke sa tabelom na Rezultatima (job_cells), trajanje i greške."""
     errors = job_errors(job, inputs)
     return {
         "id": job.id,
-        "naziv": job.naziv,
-        "tip": job_type_badge_cell(job.tip),
-        "snaga": fmt_kw(job.snaga_kw).removesuffix(" kW"),  # jedinica je u zaglavlju kolone
+        **job_cells(job, inputs),
         "trajanje": f"{job.trajanje_h} h",
-        "dolazak": fmt_datetime(hour_start(inputs, job.dolazak_h)),
-        "rok": fmt_datetime(hour_start(inputs, job.rok_h)),  # kraj dana: sledeći dan 00:00
         "greske": {key: errors[key] for key in TIME_CELLS.values() if key in errors},
     }
 

@@ -84,11 +84,7 @@ def dashboard_page() -> None:
             empty_state()
             return
         kpi_cards(result)
-        with ui.element("div").classes("chart-grid"):
-            charts.energy_balance(result)
-            charts.price(result)
-            charts.gantt(result)
-            charts.comparison(result)
+        charts.chart_grid(result)
         conclusion_card(result)
 
     # --- akcije ---

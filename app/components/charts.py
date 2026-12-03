@@ -1,5 +1,5 @@
-"""Grafikoni (ECharts), Gantov dijagram i badge tipa posla (tasks/05_ui_osnova.md §5.8,
-tasks/06_dashboard.md §6.4–6.7).
+"""Grafikoni (ECharts), Gantov dijagram i delovi tabela poslova (tasks/05_ui_osnova.md §5.8,
+tasks/06_dashboard.md §6.4–6.7, tasks/07_podesavanja.md §7.4, tasks/08_rezultati.md §8.6).
 
 Svaka funkcija pravi celu karticu (naslov, ikona, legenda u redu naslova), jer su kartice iste na
 Dashboard-u i Rezultatima. Prikazuju se samo vrednosti iz SimulationResult, formatirane funkcijama
@@ -17,7 +17,8 @@ from nicegui import ui
 from app.layout import card, card_header, theme_px, theme_var
 from simulation.formatting import (MISSING, fmt_datetime, fmt_day, fmt_eur, fmt_kg, fmt_kw,
                                    fmt_pct, fmt_price, fmt_time)
-from simulation.models import HourlyInputs, ScheduledJob, SimulationResult
+from simulation.models import (STATUS_SCHEDULED, HourlyInputs, Job, ScheduledJob,
+                               SimulationResult)
 
 # tip posla → (naziv iz UI specifikacije §12, Material ikona, ton boje iz 00_plan.md §1.9)
 JOB_TYPES = {
@@ -173,6 +174,15 @@ def price(result: SimulationResult) -> None:
         })
 
 
+def chart_grid(result: SimulationResult) -> None:
+    """Četiri grafikona u dve kolone, isto na Dashboard-u i Rezultatima (tasks/06, tasks/08)."""
+    with ui.element("div").classes("chart-grid"):
+        energy_balance(result)
+        price(result)
+        gantt(result)
+        comparison(result)
+
+
 def comparison(result: SimulationResult) -> None:
     """Grupisani stubići Naivni / Greedy (tasks/06 §6.7).
 
@@ -219,8 +229,7 @@ def gantt(result: SimulationResult) -> None:
     inputs = result.inputs
     hours = len(inputs.timestamps)
     marks = [(index / hours * 100, text) for index, text in enumerate(time_labels(inputs)) if text]
-    jobs = sorted(result.greedy.scheduled_jobs,
-                  key=lambda s: (s.start_h is None, s.start_h or 0, s.job.id))
+    jobs = schedule_order(result.greedy.scheduled_jobs)
     with card("Raspored AI poslova (Gantov dijagram)", "calendar_month"):
         with ui.element("div").classes("gantt"):
             with ui.element("div").classes("gantt-axis"):
@@ -233,6 +242,11 @@ def gantt(result: SimulationResult) -> None:
                         ui.element("div").classes("gantt-line").style(f"left: {left:.4f}%")
                 for item in jobs:
                     _gantt_row(item, inputs)
+
+
+def schedule_order(scheduled_jobs: list[ScheduledJob]) -> list[ScheduledJob]:
+    """Redosled poslova u Gantt-u i tabeli rasporeda: po početku, pa po ID-u; neraspoređeni na kraju."""
+    return sorted(scheduled_jobs, key=lambda s: (s.start_h is None, s.start_h or 0, s.job.id))
 
 
 def _gantt_row(item: ScheduledJob, inputs: HourlyInputs) -> None:
@@ -274,6 +288,43 @@ def _gantt_tooltip(item: ScheduledJob, inputs: HourlyInputs) -> None:
                  f"Rok: {fmt_datetime(hour_start(inputs, job.rok_h))}",
                  f"Status: {item.status.capitalize()}"):
         ui.label(line)
+
+
+# --- Tabele poslova (Podešavanja tasks/07 §7.4, Rezultati tasks/08 §8.6) ---
+
+def job_cells(job: Job, inputs: HourlyInputs) -> dict:
+    """Ćelije koje su iste u obe tabele poslova, formatirane funkcijama iz formatting.py."""
+    return {
+        "naziv": job.naziv,
+        "tip": job_type_badge_cell(job.tip),
+        "snaga": fmt_kw(job.snaga_kw).removesuffix(" kW"),  # jedinica je u zaglavlju kolone
+        "dolazak": fmt_datetime(hour_start(inputs, job.dolazak_h)),
+        "rok": fmt_datetime(hour_start(inputs, job.rok_h)),  # kraj dana: sledeći dan 00:00
+    }
+
+
+def term(inputs: HourlyInputs, start_h: int, duration_h: int) -> str:
+    """Termin posla „13.06.2023 08:00 – 12:00“; završetak sledećeg dana ima i datum
+    („13.06.2023 22:00 – 14.06.2023 00:00“), kao rok u ponoć (tasks/08 §8.6)."""
+    start, end = hour_start(inputs, start_h), hour_start(inputs, start_h + duration_h)
+    end_text = fmt_time(end) if end.date() == start.date() else fmt_datetime(end)
+    return f"{fmt_datetime(start)} – {end_text}"
+
+
+def status_badge_cell(status: str) -> dict:
+    """Vrednost ćelije za add_status_badge_slot: tekst i boja kao badge neraspoređenog posla u Gantt-u."""
+    tone = "tone-success" if status == STATUS_SCHEDULED else "tone-danger"
+    return {"text": status.capitalize(), "tone": tone}
+
+
+def add_status_badge_slot(table: ui.table, column: str) -> None:
+    """Badge statusa posla (tačka i tekst) u ćeliji kolone `column`; vrednost daje status_badge_cell."""
+    table.add_slot(f"body-cell-{column}", """
+        <q-td :props="props">
+            <div :class="'badge ' + props.value.tone">
+                <span class="dot"></span><span>{{ props.value.text }}</span>
+            </div>
+        </q-td>""")
 
 
 # --- Badge tipa posla (tasks/07 §7.4) ---
