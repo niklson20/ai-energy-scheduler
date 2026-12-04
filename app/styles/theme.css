@@ -147,6 +147,7 @@
   --chart-plot-top: 20px;
   --chart-plot-bottom: 20px;
   --chart-plot-left: 16px;
+  --chart-plot-right: 16px; /* jedan dan: mesto za oznaku „24:00“ na kraju ose X */
   --chart-line-width: 2px;
   --chart-symbol-size: 5px;
   --chart-area-opacity: 0.12;

@@ -4,8 +4,8 @@ tasks/06_dashboard.md §6.4–6.7, tasks/07_podesavanja.md §7.4, tasks/08_rezul
 Svaka funkcija pravi celu karticu (naslov, ikona, legenda u redu naslova), jer su kartice iste na
 Dashboard-u i Rezultatima. Prikazuju se samo vrednosti iz SimulationResult, formatirane funkcijama
 iz simulation/formatting.py. ECharts ne zna srpski format, pa se tekstovi oznaka i tooltip-ova
-prave ovde, a JS izraz u opcijama grafikona ih samo bira po indeksu. Jedino brojeve na osi Y
-bira sam ECharts, pa ih formatira pregledač (toLocaleString('sr-Latn')).
+prave ovde, a JS izraz u opcijama grafikona ih samo bira po indeksu. Brojeve na osi Y
+(okrugao korak, _nice_axis) ispisuje HTML kolona levo od grafikona.
 Boje i dimenzije dolaze iz theme.css (theme_var, theme_px).
 """
 
@@ -126,8 +126,10 @@ def _echart(options: dict, hours_per_day: list[int] | None = None, y_title: str 
                 }
             if y_title is not None:
                 # fiksni razmaci (isti tokeni kao padding .chart-y-axis), bez automatskog
-                # pomeranja zbog oznaka, pa su brojevi u HTML koloni u visini linija mreže
-                grid = {"left": theme_px("--chart-plot-left"), "right": theme_px("--space-2"),
+                # pomeranja zbog oznaka, pa su brojevi u HTML koloni u visini linija mreže;
+                # jedan dan ima i oznaku „24:00“ na kraju ose, pa mu treba mesto desno
+                right = theme_px("--chart-plot-right" if days == 1 else "--space-2")
+                grid = {"left": theme_px("--chart-plot-left"), "right": right,
                         "top": 0 if day_labels else theme_px("--chart-plot-top"),
                         "bottom": theme_px("--chart-plot-bottom"), "outerBoundsMode": "none"}
             else:
@@ -146,7 +148,10 @@ def _echart(options: dict, hours_per_day: list[int] | None = None, y_title: str 
 
 
 def _time_axis(inputs: HourlyInputs) -> dict:
-    """Satnice u četvoročasovnom razmaku, uz datum na ponoć za svaki dan."""
+    """Satnice u četvoročasovnom razmaku, uz datum na ponoć za svaki dan.
+
+    Jedan dan ide od 00:00 do 24:00, kao Gantt (00_plan.md §1.9); za više dana kraj ose nema oznaku.
+    """
     labels = []
     days = (inputs.timestamps[-1].date() - inputs.timestamps[0].date()).days + 1
     for i, timestamp in enumerate(inputs.timestamps):
@@ -156,7 +161,7 @@ def _time_axis(inputs: HourlyInputs) -> dict:
             labels.append(f"{fmt_day(timestamp)} 00:00")
         else:
             labels.append(fmt_time(timestamp))
-    labels.append("")
+    labels.append("24:00" if days == 1 else "")
     return {
         "type": "category",
         "boundaryGap": False,
@@ -176,13 +181,38 @@ def _day_labels(inputs: HourlyInputs, days: int) -> list[str] | None:
     return [fmt_date(start + timedelta(days=offset)) for offset in range(days)]
 
 
-def _value_axis(minimum: float, maximum: float) -> dict:
-    """Osa Y sa nazivom i brojevima u srpskom formatu (1.250; 0,05)."""
+def _nice_axis(maximum: float, minimum_top: float,
+               multipliers: tuple[float, ...]) -> tuple[float, float, int]:
+    """Vrh, okrugao korak i broj koraka ose Y od 0 (tasks/06 §6.4–6.5).
+
+    Korak je najmanji broj oblika m × 10^k (m iz `multipliers`) sa kojim osa ima najviše
+    5 koraka; vrh je prvi umnožak koraka koji nije manji od najveće vrednosti (i od
+    `minimum_top`). Susedni koraci se razlikuju najviše 2,5 puta, pa osa ima 4–6 oznaka,
+    a svaka oznaka je tačna vrednost svoje linije mreže (npr. 2.050 kW → 0, 500 … 2.500).
+    """
+    maximum = max(maximum, minimum_top)
+    exponent = math.floor(math.log10(maximum)) - 1  # 10^exponent ≤ maximum / 10: premali korak
+    while True:
+        for multiplier in multipliers:
+            step = round(multiplier * 10.0 ** exponent, 10)
+            count = math.ceil(maximum / step - 1e-9)  # tolerancija za 0,15 / 0,05 = 2,9999…
+            if count <= 5:
+                return round(count * step, 10), step, count
+        exponent += 1
+
+
+def _value_ticks(step: float, count: int, fmt) -> list[str]:
+    """Oznake ose Y od vrha ka nuli, za HTML kolonu levo od grafikona."""
+    return [fmt(round(step * i, 10)) for i in range(count, -1, -1)]
+
+
+def _value_axis(top: float, step: float) -> dict:
+    """Osa Y od 0 do vrha sa linijama mreže na svakom koraku; brojeve piše HTML kolona (_echart)."""
     return {
         "type": "value",
-        "min": minimum,
-        "max": maximum,
-        "interval": (maximum - minimum) / 4,
+        "min": 0,
+        "max": top,
+        "interval": step,
         "axisLabel": {"show": False},
         "axisLine": {"show": False},
         "axisTick": {"show": False},
@@ -224,9 +254,10 @@ def energy_balance(result: SimulationResult) -> None:
     series = [("Solarna proizvodnja", balance.pv_kw, "--solar"),
               ("Ukupno opterećenje DC", balance.load_kw, "--load"),
               ("Snaga iz mreže", balance.grid_kw, "--grid")]
-    # vrh ose: prvi umnožak od 500 kW koji nije manji od najveće vrednosti (i za decimale, 1000,5 → 1500)
-    y_max = max(500, math.ceil(max(max(values) for _, values, _ in series) / 500) * 500)
-    y_ticks = [fmt_kw(y_max * i / 4).removesuffix(" kW") for i in range(4, -1, -1)]
+    # korak 100, 200, 250, 500, 1.000 … kW, vrh najmanje 500 kW; brojevi bez decimala
+    y_top, y_step, y_count = _nice_axis(max(max(values) for _, values, _ in series), 500,
+                                        (1, 2, 2.5, 5))
+    y_ticks = _value_ticks(y_step, y_count, lambda v: fmt_kw(v).removesuffix(" kW"))
     tips = ["<br>".join([fmt_datetime(t)] + [f"{name}: {fmt_kw(values[i])}"
                                              for name, values, _ in series])
             for i, t in enumerate(inputs.timestamps)]
@@ -235,7 +266,7 @@ def energy_balance(result: SimulationResult) -> None:
             _legend([(name, color) for name, _, color in series])
         _echart({
             "xAxis": _time_axis(inputs),
-            "yAxis": _value_axis(0, y_max),
+            "yAxis": _value_axis(y_top, y_step),
             "tooltip": {"trigger": "axis", ":formatter": f"(p) => {_pick(tips, 'p[0].dataIndex')}"},
             "series": [_line(name, values, color, area=True) for name, values, color in series],
         }, hours_per_day, "Snaga (kW)", y_ticks, _day_labels(inputs, len(hours_per_day)))
@@ -247,12 +278,14 @@ def price(result: SimulationResult) -> None:
     hours_per_day = day_hours(inputs)
     tips = [f"{fmt_datetime(t)}<br>Cena: {fmt_price(p)}"
             for t, p in zip(inputs.timestamps, inputs.price_eur_per_kwh)]
-    y_max = max(0.05, (int(max(inputs.price_eur_per_kwh) * 20 + 0.999999)) / 20)
-    y_ticks = [fmt_price(y_max * i / 4).removesuffix(" €/kWh") for i in range(4, -1, -1)]
+    # korak 0,01, 0,02, 0,05, 0,10 … €/kWh, vrh najmanje 0,05; dve decimale (0,00 · 0,05 · 0,10),
+    # pa se koristi format evra bez znaka €, a ne fmt_price sa tri decimale
+    y_top, y_step, y_count = _nice_axis(max(inputs.price_eur_per_kwh), 0.05, (1, 2, 5))
+    y_ticks = _value_ticks(y_step, y_count, lambda v: fmt_eur(v).removesuffix(" €"))
     with card("Cena električne energije", "schedule"):
         _echart({
             "xAxis": _time_axis(inputs),
-            "yAxis": _value_axis(0, y_max),
+            "yAxis": _value_axis(y_top, y_step),
             "tooltip": {"trigger": "axis", ":formatter": f"(p) => {_pick(tips, 'p[0].dataIndex')}"},
             "series": [_line("Cena", inputs.price_eur_per_kwh, "--grid", area=False)],
         }, hours_per_day, "Cena (€/kWh)", y_ticks, _day_labels(inputs, len(hours_per_day)))
