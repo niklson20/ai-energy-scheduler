@@ -349,7 +349,10 @@ def gantt(result: SimulationResult) -> None:
     timeline_width = "100%" if days == 1 else f"{max(hours * 24, 576)}px"
     marks = [(index / hours * 100, text) for index, text in enumerate(time_labels(inputs)) if text]
     jobs = schedule_order(result.greedy.scheduled_jobs)
-    with card("Raspored AI poslova (Gantov dijagram)", "calendar_month"):
+    with card():
+        with card_header("Raspored AI poslova (Gantov dijagram)", "calendar_month"):
+            # boje traka po tipu posla, isti tonovi kao trake (odluka autora, tasks/06 §6.6)
+            _legend([(name, f"--{tone.removeprefix('tone-')}") for name, _, tone in JOB_TYPES.values()])
         gantt_classes = "gantt gantt--single-day" if days == 1 else "gantt"
         with ui.element("div").classes(gantt_classes).style(
             f"--gantt-timeline-width: {timeline_width}"
