@@ -159,7 +159,7 @@
   /* Dashboard (tasks/06_dashboard.md) */
   --param-padding: 14px; /* panel parametara (§8) */
   --label-gap: 6px; /* labela – kontrola (§5.4) */
-  --kw-input-width: 176px; /* polje za kW je uže od kartice, kao na slici */
+  --kw-input-width: 176px; /* podrazumevana širina polja za kW; Dashboard, Podešavanja i dijalog posla imaju svoju */
   --run-button-height: 54px; /* „Pokreni simulaciju“ kao na slici (odluka autora; §8: 40 px) */
   --run-icon-size: 22px;
   --fs-conclusion: 15px; /* tekst Zaključka (tasks/06 §6.8: 13–15 px) */
@@ -962,7 +962,7 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
 .param-column:last-child { padding-right: 0; }
 .param-column + .param-column { border-left: 1px solid var(--border); }
 .param-column > .field-label { margin-bottom: var(--space-1); }
-/* na slici Podešavanja polje za kW ide preko cele kolone (na Dashboard-u je uže od kartice) */
+/* na slici Podešavanja polje za kW ide preko cele kolone (na Dashboard-u preko cele kartice, 00_plan §1.9) */
 .param-column .kw-input { width: auto; }
 
 /* Izbor scenarija: tri kartice-opcije jednake širine (§7.3) */

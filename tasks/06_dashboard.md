@@ -73,14 +73,14 @@ Strelica i boja promene dolaze iz `metrics.compare`: zelena ako je promena povol
 - Kartica sa ikonom `show_chart` i naslovom „Energetski bilans“. Legenda je u istom redu desno od naslova: tačke + „Solarna proizvodnja“, „Ukupno opterećenje DC“, „Snaga iz mreže“.
 - Serije i boje: solar `#FFB82E`, opterećenje `#2787F5`, mreža `#9147D5`. Linije sa tačkama i blago popunjenom površinom ispod.
 - Osa X za jednodnevni period: 00:00–24:00, oznake svaka 4 sata (`00_plan.md` §1.9; slika ide do 23:00). Tačke su na početku sata (00:00 … 23:00). Osa Y: „Snaga (kW)“. Tooltip sa vremenom i sve tri vrednosti.
-- Osa Y ima 5 oznaka (0 do vrh, 4 jednaka koraka). Vrh je prvi umnožak od 500 kW koji nije manji od najveće vrednosti (najmanje 500 kW). Naziv i brojevi ose Y su posebna kolona levo od grafikona, van skrola, pa ostaju vidljivi dok se grafikon skroluje.
+- Osa Y ide od 0 do vrha sa okruglim korakom (odluka autora). Korak je najmanji broj iz niza 100, 200, 250, 500, 1.000, 2.000, 2.500, 5.000 … kW sa kojim osa ima najviše 5 koraka, a vrh je prvi umnožak koraka koji nije manji od najveće vrednosti (najmanje 500 kW). Tako osa ima 4–6 oznaka, brojevi su bez decimala, a svaka oznaka je tačna vrednost svoje linije mreže (npr. najveća vrednost 2.040 kW → 0 · 500 · 1.000 · 1.500 · 2.000 · 2.500). Naziv i brojevi ose Y su posebna kolona levo od grafikona, van skrola, pa ostaju vidljivi dok se grafikon skroluje.
 - Period od više dana (odluka autora, `00_plan.md` §1.9): grafikon je širok `broj dana × 100 %` širine kartice i skroluje se vodoravno; širine dana prate broj sati (`day_hours`), pa su i dani od 23 i 25 sati na pravom mestu. Oznake ose ostaju na 4 sata, a ponoć svakog dana je isprekidana vertikalna linija (`--border-strong`). Za 2 dana datum piše na osi u ponoć („14.06. 00:00“). Za više od 2 dana iznad grafikona je red datuma („13.06.2023“ …), po jedan iznad svakog dana.
 
 ### 6.5. Cena električne energije
 
 - Ikona `schedule` / `paid`, naslov „Cena električne energije“, bez legende.
 - Linija `#9147D5` sa tačkama, osa Y „Cena (€/kWh)“, osa X ista kao kod bilansa.
-- Osa Y kao kod bilansa (5 oznaka, kolona van skrola), sa vrhom zaokruženim naviše na 0,05 €/kWh (najmanje 0,05). Period od više dana isto kao kod bilansa (§6.4).
+- Osa Y kao kod bilansa (okrugao korak, 4–6 oznaka, kolona van skrola), sa korakom iz niza 0,01, 0,02, 0,05, 0,10, 0,20, 0,50 … €/kWh i vrhom najmanje 0,05 €/kWh. Brojevi imaju dve decimale (npr. najveća cena 0,132 €/kWh → 0,00 · 0,05 · 0,10 · 0,15). Period od više dana isto kao kod bilansa (§6.4).
 
 ### 6.6. Raspored AI poslova (Gantov dijagram)
 

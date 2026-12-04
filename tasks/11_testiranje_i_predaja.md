@@ -34,7 +34,7 @@ Rezultate sačuvati u `docs/rezultati_scenarija.md` (tabele i kratko tumačenje)
 ### 11.4. UI provera
 
 - Proći kroz sve stavke iz UI specifikacije §21 (vizuelno, funkcionalno, tehnički). Izuzetak su stavke koje menja `00_plan.md` §1.9: donji red Dashboard-a ima samo Zaključak (bez What-if i integracija), a what-if parametri se menjaju u redu parametara.
-- Proveriti stanja: pre prve simulacije, tokom simulacije, greška (npr. neispravan posao, period van podataka, dan sa 23 sata uz poslove scenarija) i uspeh, sa upozorenjima i bez njih.
+- Proveriti stanja: pre prve simulacije, tokom simulacije, greška (npr. neispravan posao, period van podataka) i uspeh, sa upozorenjima i bez njih. Dani sa 23 i 25 sati (26. 3. i 29. 10. 2023) uz poslove scenarija nisu greška, jer `jobs_for_period` prilagođava poslove danu (`04_scenariji_i_runner.md` §4.2).
 - Proveriti srpski format brojeva na svim stranicama i u PDF-u.
 
 ### 11.5. Vizuelna provera prema slikama
