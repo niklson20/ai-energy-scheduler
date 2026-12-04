@@ -8,6 +8,6 @@ from app.pages import about, dashboard, report, results, settings  # noqa: F401 
 
 nicegui_app.add_static_files(ASSETS_URL, ASSETS_DIR)  # ilustracije iz app/assets/
 
-if __name__ == "__main__":
+if __name__ in {"__main__", "__mp_main__"}:
     # language="sr": tekstovi Quasar kontrola na srpskom (latinica)
-    ui.run(title="AI Energy Scheduler", language="sr", reload=False)
+    ui.run(title="AI Energy Scheduler", language="sr", reload=True)
