@@ -45,7 +45,7 @@ Manji trošak i manja emisija u drugom i trećem scenariju **nisu ušteda za ist
 - Greedy raspored pomera poslove ka podnevu. Kod Greedy rasporeda 20 od 25 poslova počinje između 08:00 i 15:00, a kod naivnog 9. Solarna proizvodnja je tog dana najveća između 10:00 i 14:00 (996–1.196 kW), a cena je tada i najniža (0,070–0,085 €/kWh).
 - Naivni raspored ne iskoristi 10 % solarne energije, jer se u podne potrošnja ne poklapa sa proizvodnjom (višak solara se gubi, `tasks/00_plan.md` §1.2). Greedy iskoristi svu solarnu proizvodnju.
 - Ušteda je 188,20 € (14,6 %) za isti obavljeni posao, jer su svi poslovi završeni u roku.
-- Naivni raspored probija limit mreže u 5 sati, najviše za 142 kW. Greedy raspored poštuje limit (vršna snaga 990 kW).
+- Naivni raspored probija limit mreže tokom 5 sati perioda, najviše za 142 kW. Greedy raspored poštuje limit (vršna snaga 990 kW).
 
 Zaključak iz aplikacije: „Greedy raspored omogućava uštedu od 14,6 % u troškovima energije, smanjenje emisije CO₂ za 9,6 % i povećanje iskorišćenosti solarne energije za 10,0 pp.“
 
@@ -67,7 +67,7 @@ Zaključak iz aplikacije: „Greedy raspored omogućava uštedu od 14,6 % u tro�
 - **Poslovi prate jeftinije sate dok to limit mreže dozvoljava.** Najjeftiniji sati su od 11:00 do 16:00 (0,091–0,099 €/kWh), a najskuplji od 19:00 do 21:00 (0,140–0,156 €/kWh). Greedy raspored poslove pomera u sate od 11:00 do 15:00 i u noćne sate (01:00–02:00), ali je sa malo solara mreža u tim satima brzo puna. Od 11:00 do 24:00 Greedy raspored iz mreže uzima 892–980 kW, pa poslovi koji se obrađuju kasnije idu u skuplje večernje sate.
 - **4 posla nisu pokrenuta:** Batch obrada #9, Batch obrada #14, Evaluacija #18 i Batch obrada #21, ukupno 980,0 kWh. Svi imaju rok 24, pa ih Greedy (EDF, po roku rastuće) obrađuje poslednje. Tada u njihovom vremenskom prozoru (od 11:00 ili 17:00 do 24:00) nema termina ispod maksimalne snage iz mreže.
 - **Manji trošak i emisija nisu ušteda.** Aplikacija to kaže u Zaključku i u Detaljnoj analizi: „Greedy raspored ima 3,2 % manji trošak energije i 4,8 % manju emisiju CO₂, ali nije pokrenuo 4 posla (980,0 kWh), koje naivni raspored plaća. Zato ova razlika nije ušteda za isti obavljeni posao.“ Isti scenario bez ta 4 posla daje za naivni raspored 1.935,39 € i 5.955,6 kg CO₂, a za Greedy 1.970,46 € i 5.983,3 kg (`tasks/00_plan.md` §4, OP-7). Za isti obavljeni posao Greedy je u ovom scenariju skuplji i ima veću emisiju.
-- Naivni raspored probija limit mreže u 7 sati, najviše za 140 kW. Greedy raspored poštuje limit (vršna snaga 980 kW).
+- Naivni raspored probija limit mreže tokom 7 sati perioda, najviše za 140 kW. Greedy raspored poštuje limit (vršna snaga 980 kW).
 
 ## 3. Povećan broj poslova i kratki rokovi (09.06.2023)
 

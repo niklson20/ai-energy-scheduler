@@ -188,7 +188,7 @@ def test_limit_nizi_od_osnovne_potrosnje_daje_upozorenje():
     # sama probija limit (upozorenje, ne greška)
     result = run_simulation(scenario_params("visok_solar", max_grid_kw=300))
     assert len(result.warnings) == 1
-    assert result.warnings[0].startswith("Osnovna potrošnja probija limit mreže u ")
+    assert result.warnings[0].startswith("Osnovna potrošnja sama probija limit mreže tokom ")
     assert ("upozorenje", "Upozorenje", result.warnings[0]) in detailed_analysis(result)
 
 
@@ -197,7 +197,7 @@ def test_upozorenje_o_osnovnoj_potrosnji_na_granici_limita():
     # sa limitom 300 kW nema upozorenja, sa 299 kW limit je probijen u oba sata.
     inputs = make_inputs(pv=[0, 100], price=[0.1, 0.1], co2=[100, 100], base=[300, 400])
     assert base_load_warnings(inputs, 300) == []
-    assert base_load_warnings(inputs, 299) == ["Osnovna potrošnja probija limit mreže u 2 sata."]
+    assert base_load_warnings(inputs, 299) == ["Osnovna potrošnja sama probija limit mreže tokom 2 sata perioda."]
 
 
 def test_dva_dana_osnovni_skup():

@@ -65,8 +65,8 @@ def base_load_warnings(inputs: HourlyInputs, max_grid_kw: float) -> list[str]:
                 if max(0.0, base - pv) > max_grid_kw)
     if hours == 0:
         return []
-    return [f"Osnovna potrošnja probija limit mreže u {hours} "
-            f"{plural(hours, 'satu', 'sata', 'sati')}."]
+    return [f"Osnovna potrošnja sama probija limit mreže tokom {hours} "
+            f"{plural(hours, 'sata', 'sata', 'sati')} perioda."]
 
 
 def run_simulation(params: SimulationParams) -> SimulationResult:

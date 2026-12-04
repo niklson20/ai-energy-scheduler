@@ -49,7 +49,7 @@ def run_simulation(params: SimulationParams) -> SimulationResult:
 
 - `validate` proverava poslove funkcijom `validate_job(job, period_hours) -> list[str]` (lista poruka, prazna ako je posao ispravan) i jedinstvenost `id`. Funkcija se dodaje u `simulation/data_loader.py` tako što se u nju izdvoje pravila koja su sada unutar `load_jobs` (faza 01, 1.5). Istu funkciju koriste `load_jobs` i dijalog za posao na Podešavanjima (`07_podesavanja.md` §7.4), pa se pravila nigde ne kopiraju.
 - `build_result` poziva `compute_balance` i `compute_metrics`.
-- Upozorenja (ne greške) vratiti uz rezultat, npr. „osnovna potrošnja probija limit mreže u N sati“. Za to se `SimulationResult` (faza 02, `models.py`) proširuje poljem `warnings: list[str]` (prazna lista ako upozorenja nema). Prikaz upozorenja: `detailed_analysis` (4.5) i UI faze 06, 07 i 09.
+- Upozorenja (ne greške) vratiti uz rezultat, npr. „Osnovna potrošnja sama probija limit mreže tokom N sati perioda.“ (broj sati, ne vreme na satu). Za to se `SimulationResult` (faza 02, `models.py`) proširuje poljem `warnings: list[str]` (prazna lista ako upozorenja nema). Prikaz upozorenja: `detailed_analysis` (4.5) i UI faze 06, 07 i 09.
 - Funkcija je čista: nema globalnog stanja i ne menja ulazne parametre.
 
 ### 4.4. Provera bez UI-ja
@@ -76,8 +76,8 @@ Tekstove koje prikazuju Dashboard (kartica Zaključak) i Izveštaj (Detaljna ana
 | | inače | **Vršna snaga iz mreže nije smanjena** — {naivni} kod naivnog i {greedy} kod Greedy rasporeda. |
 | Poslovi | 0 nezavršenih | **Svi poslovi završeni u roku** — 0 nezavršenih poslova, uz poštovanje svih definisanih rokova. |
 | | N > 0 | **Nezavršeni poslovi: {N}** — za njih nije pronađen termin u roku ispod maksimalne snage iz mreže. Naivni raspored plaća i ove poslove ({X kWh}), pa razlika u trošku i emisiji nije ušteda za isti obavljeni posao (OP-7). |
-| Limit mreže | naivni ima `limit_exceeded_hours > 0` | status `upozorenje`, **Naivni raspored probija limit mreže** — u {N} sati, najviše za {X kW}; Greedy raspored poštuje limit. Ako naivni ne probija limit, ove stavke nema. |
-| Upozorenja | za svako upozorenje iz `result.warnings` | status `upozorenje`, **Upozorenje** — tekst upozorenja (npr. „osnovna potrošnja probija limit mreže u N sati“). Bez upozorenja nema ni ove stavke. |
+| Limit mreže | naivni ima `limit_exceeded_hours > 0` | status `upozorenje`, **Naivni raspored probija limit mreže** — tokom {N} sati perioda, najviše za {X kW}; Greedy raspored poštuje limit. Ako naivni ne probija limit, ove stavke nema. |
+| Upozorenja | za svako upozorenje iz `result.warnings` | status `upozorenje`, **Upozorenje** — tekst upozorenja (npr. „Osnovna potrošnja sama probija limit mreže tokom N sati perioda.“ (broj sati, ne vreme na satu)). Bez upozorenja nema ni ove stavke. |
 
 Status stavki Solar i Vršna snaga u slučaju „inače“ (odluka autora posle provere faze 04):
 

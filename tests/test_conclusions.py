@@ -123,7 +123,7 @@ def test_nezavrseni_poslovi():
          "plaća i ove poslove (200,0 kWh), pa razlika u trošku i emisiji nije ušteda za isti "
          "obavljeni posao."),
         ("upozorenje", "Naivni raspored probija limit mreže",
-         "u 1 satu, najviše za 150 kW; Greedy raspored poštuje limit."),
+         "tokom 1 sata perioda, najviše za 150 kW; Greedy raspored poštuje limit."),
     ]
     # OP-7: sa nepokrenutim poslovima nema reči „ušteda“ (tasks/04 §4.5)
     assert conclusion(result) == (
@@ -203,7 +203,7 @@ def test_stavka_o_limitu_samo_kada_naivni_probija_limit():
     # ga poštuje
     items = detailed_analysis(povoljan_slucaj(250))
     assert ("upozorenje", "Naivni raspored probija limit mreže",
-            "u 1 satu, najviše za 50 kW; Greedy raspored poštuje limit.") in items
+            "tokom 1 sata perioda, najviše za 50 kW; Greedy raspored poštuje limit.") in items
 
 
 def test_osnovna_potrosnja_probija_limit():
@@ -215,12 +215,12 @@ def test_osnovna_potrosnja_probija_limit():
     #   pa se rečenica „Greedy raspored poštuje limit“ izostavlja.
     inputs = make_inputs(pv=[0, 500, 0], price=[0.1] * 3, co2=[100] * 3, base=[400] * 3)
     result = simulate(inputs, [make_job("A", 100, 1, 0, 3)], 300)
-    assert result.warnings == ["Osnovna potrošnja probija limit mreže u 2 sata."]
+    assert result.warnings == ["Osnovna potrošnja sama probija limit mreže tokom 2 sata perioda."]
     items = detailed_analysis(result)
     assert ("upozorenje", "Naivni raspored probija limit mreže",
-            "u 2 sata, najviše za 200 kW.") in items
+            "tokom 2 sata perioda, najviše za 200 kW.") in items
     assert items[-1] == ("upozorenje", "Upozorenje",
-                         "Osnovna potrošnja probija limit mreže u 2 sata.")
+                         "Osnovna potrošnja sama probija limit mreže tokom 2 sata perioda.")
 
 
 def test_bez_upozorenja_nema_stavke_upozorenje():

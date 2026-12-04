@@ -48,7 +48,7 @@ def cost_change(result: SimulationResult) -> CostChange:
 
 
 def _hours(n: int) -> str:
-    return f"{n} {plural(n, 'satu', 'sata', 'sati')}"  # „u 1 satu“, „u 3 sata“, „u 5 sati“
+    return f"{n} {plural(n, 'sata', 'sata', 'sati')}"  # „tokom 1 sata“, „3 sata“, „5 sati“
 
 
 def _status(change: MetricComparison) -> str:
@@ -106,7 +106,8 @@ def detailed_analysis(result: SimulationResult) -> list[tuple[str, str, str]]:
 
     # Limit mreže: stavka postoji samo ako ga naivni raspored zaista probija
     if naive.limit_exceeded_hours > 0:
-        text = (f"u {_hours(naive.limit_exceeded_hours)}, najviše za "
+        # broj sati, ne vreme na satu („tokom 5 sati perioda“, a ne „u 5 sati“)
+        text = (f"tokom {_hours(naive.limit_exceeded_hours)} perioda, najviše za "
                 f"{fmt_kw(naive.max_limit_excess_kw)}")
         # Greedy ne dodaje poslove preko limita, ali ako osnovna potrošnja sama probija limit,
         # i njegov bilans ima sate preko limita, pa se ta tvrdnja tada izostavlja
