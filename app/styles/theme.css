@@ -141,6 +141,12 @@
 
   /* Grafikoni i Gantov dijagram */
   --chart-height: 190px; /* kartica grafikona ≈ 250 px (§10) */
+  --chart-day-header-height: 28px;
+  /* razmak površine grafikona sa HTML osom Y: isti u ECharts grid-u i u koloni brojeva,
+     da bi brojevi bili u visini linija mreže; dole i levo je mesto za oznake ose X */
+  --chart-plot-top: 20px;
+  --chart-plot-bottom: 20px;
+  --chart-plot-left: 16px;
   --chart-line-width: 2px;
   --chart-symbol-size: 5px;
   --chart-area-opacity: 0.12;
@@ -468,8 +474,83 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
 /* --- Grafikoni --- */
 
 .chart {
-  width: 100%;
+  display: block;
   height: var(--chart-height);
+}
+
+.chart-layout {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.chart-y-axis {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  flex: 0 0 64px;
+  height: var(--chart-height);
+  padding: var(--chart-plot-top) 0 var(--chart-plot-bottom) 0;
+  background: var(--bg-surface);
+  z-index: 1;
+}
+
+.chart-layout--day-labels .chart-y-axis {
+  height: calc(var(--chart-height) + var(--chart-day-header-height));
+  padding-top: var(--chart-day-header-height);
+}
+
+.chart-y-title {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  align-self: center;
+  justify-self: center;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+}
+
+.chart-y-ticks {
+  position: relative;
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  line-height: 1;
+}
+.chart-y-ticks > div {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.chart-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-color: var(--border-strong) var(--bg-muted);
+  scrollbar-width: thin;
+}
+
+.chart-day-labels {
+  display: grid;
+  height: var(--chart-day-header-height);
+  /* isti levi i desni razmak kao površina grafikona, da granice dana padnu na ponoćne linije */
+  padding: 0 var(--space-2) 0 var(--chart-plot-left);
+  color: var(--text-secondary);
+  background: var(--bg-surface-muted);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.chart-day-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border-left: 1px dashed var(--border-strong);
+  color: var(--text-primary);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 /* tooltip za Gantt i ostale Quasar tooltip-ove (ECharts dobija iste tokene) */
@@ -484,21 +565,18 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
 
 .gantt {
   height: var(--chart-height);
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-right: var(--space-5); /* mesto za poslednju oznaku ose (24:00) */
+  overflow: hidden;
 }
 .gantt-axis {
-  position: sticky; /* osa gore ostaje vidljiva pri skrolovanju */
+  position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
   height: var(--gantt-row-height);
-  padding-left: var(--gantt-label-width);
   background: var(--bg-surface);
 }
 .gantt-track {
   position: relative;
-  flex: 1;
+  width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
@@ -511,12 +589,54 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
   font-size: var(--fs-caption);
   white-space: nowrap;
 }
-.gantt-body { position: relative; }
+.gantt-tick-start { transform: none; }
+.gantt-tick-end { transform: translateX(-100%); }
+.gantt-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--gantt-label-width) minmax(0, 1fr);
+  align-items: start;
+  width: 100%;
+  height: 100%;
+}
+.gantt-names {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-surface);
+  height: 100%;
+  overflow: hidden;
+}
+.gantt-names-scroll {
+  height: 100%;
+  overflow-y: hidden;
+}
+.gantt-names-scroll::before {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: block;
+  height: var(--gantt-row-height);
+  background: var(--bg-surface);
+  content: "";
+}
+.gantt-timeline-scroll {
+  height: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: auto;
+  scrollbar-color: var(--border-strong) var(--bg-muted);
+  scrollbar-width: thin;
+}
+.gantt--single-day .gantt-timeline-scroll { overflow-x: hidden; }
+.gantt-timeline-content {
+  position: relative;
+  width: var(--gantt-timeline-width);
+}
 .gantt-grid {
   position: absolute;
-  top: 0;
+  top: var(--gantt-row-height);
   bottom: 0;
-  left: var(--gantt-label-width);
+  left: 0;
   right: 0;
 }
 .gantt-line {
@@ -527,14 +647,17 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
   background: var(--border-light);
 }
 .gantt-row {
-  display: flex;
-  align-items: center;
+  position: relative;
   height: var(--gantt-row-height);
 }
 .gantt-name {
+  display: flex;
+  align-items: center;
   width: var(--gantt-label-width);
+  height: var(--gantt-row-height);
   flex-shrink: 0;
   padding-right: var(--space-2);
+  background: var(--bg-surface);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -656,13 +779,16 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
 .field-label {
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: var(--space-2);
   font-size: var(--fs-label);
   font-weight: 500;
   line-height: 1.4;
   color: var(--text-primary);
-  white-space: nowrap;
+  white-space: normal;
+}
+.field-label > div {
+  min-width: 0;
 }
 .field-label-icon {
   font-size: var(--card-icon-size);
@@ -683,7 +809,11 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
   color: var(--text-muted);
 }
 /* polje za kW: sufiks u sivom delu desno, uz desnu ivicu polja */
-.kw-input { width: var(--kw-input-width); }
+.kw-input {
+  width: min(var(--kw-input-width), 100%);
+  max-width: 100%;
+}
+.param-card > .kw-input { width: 100%; }
 .kw-input .q-field__control { padding-right: 0; }
 .kw-input .q-field__suffix {
   align-self: stretch;
@@ -742,12 +872,13 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
 
 /* red parametara: pet zasebnih kartica iste visine, poravnatih sa KPI karticama (§6.2) */
 .param-row {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: var(--card-gap);
 }
 .param-row > .card {
-  flex: 1 1 0;
+  flex: 1 1 220px;
+  min-width: min(220px, 100%);
   padding: var(--param-padding);
   gap: var(--label-gap);
 }
@@ -1096,13 +1227,14 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
 /* četiri oznake jednake širine; svetla pozadina i ikona u boji tona */
 .about-tags {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
   gap: var(--space-2);
   margin-top: var(--space-3);
 }
 .about-tag {
   display: flex;
   align-items: center;
+  min-width: 0;
   gap: var(--space-2);
   padding: var(--space-4) var(--space-2);
   background: var(--tone-bg);
@@ -1110,11 +1242,13 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.4; }
   border-radius: var(--radius-card);
 }
 .about-tag-icon {
+  flex: 0 0 auto;
   font-size: var(--about-tag-icon-size);
   color: var(--tone);
 }
 .about-tag-text {
-  white-space: pre; /* tačno dva reda (tasks/10 §10.2), bez dodatnog prelamanja */
+  min-width: 0;
+  white-space: pre-line;
   font-size: var(--fs-body);
   line-height: 1.4;
   color: var(--text-primary);

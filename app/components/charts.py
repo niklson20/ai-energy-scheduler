@@ -10,12 +10,13 @@ Boje i dimenzije dolaze iz theme.css (theme_var, theme_px).
 """
 
 import json
+import math
 from datetime import datetime, timedelta
 
 from nicegui import ui
 
 from app.layout import card, card_header, theme_px, theme_var
-from simulation.formatting import (MISSING, fmt_datetime, fmt_day, fmt_eur, fmt_kg, fmt_kw,
+from simulation.formatting import (MISSING, fmt_date, fmt_datetime, fmt_day, fmt_eur, fmt_kg, fmt_kw,
                                    fmt_pct, fmt_price, fmt_time)
 from simulation.models import (STATUS_SCHEDULED, HourlyInputs, Job, ScheduledJob,
                                SimulationResult)
@@ -61,6 +62,17 @@ def time_labels(inputs: HourlyInputs) -> list[str]:
             for i, t in enumerate(ts)] + [""]
 
 
+def day_hours(inputs: HourlyInputs) -> list[int]:
+    """Broj sati svakog dana perioda redom, npr. [24, 23, 24] za 25.–27.03.2023.
+
+    Dan prelaska na letnje vreme ima 23, a na zimsko 25 sati, pa ponoć nije uvek na 24 · k.
+    """
+    hours: dict = {}
+    for t in inputs.timestamps:
+        hours[t.date()] = hours.get(t.date(), 0) + 1
+    return list(hours.values())
+
+
 def _end_time(inputs: HourlyInputs, hour: int) -> str:
     """Vreme završetka posla; ponoć je kraj dana i piše se kao 24:00."""
     t = hour_start(inputs, hour)
@@ -74,54 +86,119 @@ def _pick(texts: list[str], index: str) -> str:
     return f"{json.dumps(texts, ensure_ascii=False)}[{index}]"
 
 
-def _echart(options: dict) -> None:
-    """ECharts grafikon sa zajedničkim stilom iz theme.css (font, tooltip, bez animacija)."""
+def _echart(options: dict, hours_per_day: list[int] | None = None, y_title: str | None = None,
+            y_ticks: list[str] | None = None, day_labels: list[str] | None = None) -> None:
+    """ECharts grafikon sa zajedničkim stilom iz theme.css (font, tooltip, bez animacija).
+
+    hours_per_day (iz day_hours) određuje širinu grafikona, ponoćne linije i širine datuma
+    iznad grafikona, pa su i dani od 23 i 25 sati na pravom mestu.
+    """
     font = {"fontFamily": theme_var("--font-family"), "fontSize": theme_px("--fs-caption")}
-    ui.echart({
-        "animation": False,
-        "textStyle": {**font, "color": theme_var("--text-secondary")},
-        "grid": {"left": 0, "right": theme_px("--space-2"), "top": theme_px("--space-5"),
-                 "bottom": 0, "outerBoundsMode": "same", "outerBoundsContain": "all"},
-        **options,
-        "tooltip": {"backgroundColor": theme_var("--tooltip-bg"), "borderWidth": 0,
-                    "textStyle": {**font, "color": theme_var("--tooltip-text")},
-                    **options.get("tooltip", {})},
-    }).classes("chart")
+    hours_per_day = hours_per_day or [24]
+    days = len(hours_per_day)
+    midnights = [sum(hours_per_day[:day]) for day in range(days)]  # indeks sata 00:00 svakog dana
+    layout_classes = "chart-layout chart-layout--day-labels" if day_labels else "chart-layout"
+    with ui.element("div").classes(layout_classes):
+        if y_title is not None:
+            with ui.element("div").classes("chart-y-axis"):
+                ui.label(y_title).classes("chart-y-title")
+                with ui.element("div").classes("chart-y-ticks"):
+                    ticks = y_ticks or []
+                    for index, tick in enumerate(ticks):
+                        position = index / (len(ticks) - 1) * 100 if len(ticks) > 1 else 50
+                        ui.label(tick).style(f"top: {position:.4f}%")
+        with ui.element("div").classes("chart-scroll"):
+            if day_labels:
+                with ui.element("div").classes("chart-day-labels").style(
+                    f"width: {days * 100}%; grid-template-columns: "
+                    + " ".join(f"minmax(0, {hours}fr)" for hours in hours_per_day)
+                ):
+                    for label in day_labels:
+                        ui.label(label).classes("chart-day-label")
+            if days > 1:
+                options = {**options, "series": [dict(series) for series in options["series"]]}
+                options["series"][0]["markLine"] = {
+                    "silent": True,
+                    "symbol": "none",
+                    "label": {"show": False},
+                    "lineStyle": {"color": theme_var("--border-strong"), "width": 1, "type": "dashed"},
+                    "data": [{"xAxis": midnight} for midnight in midnights],
+                }
+            if y_title is not None:
+                # fiksni razmaci (isti tokeni kao padding .chart-y-axis), bez automatskog
+                # pomeranja zbog oznaka, pa su brojevi u HTML koloni u visini linija mreže
+                grid = {"left": theme_px("--chart-plot-left"), "right": theme_px("--space-2"),
+                        "top": 0 if day_labels else theme_px("--chart-plot-top"),
+                        "bottom": theme_px("--chart-plot-bottom"), "outerBoundsMode": "none"}
+            else:
+                grid = {"left": 0, "right": theme_px("--space-2"), "top": theme_px("--space-5"),
+                        "bottom": theme_px("--space-5"), "outerBoundsMode": "same",
+                        "outerBoundsContain": "all"}
+            ui.echart({
+                "animation": False,
+                "textStyle": {**font, "color": theme_var("--text-secondary")},
+                "grid": grid,
+                **options,
+                "tooltip": {"backgroundColor": theme_var("--tooltip-bg"), "borderWidth": 0,
+                            "textStyle": {**font, "color": theme_var("--tooltip-text")},
+                            **options.get("tooltip", {})},
+            }).classes("chart").style(f"width: {days * 100}%")
 
 
 def _time_axis(inputs: HourlyInputs) -> dict:
-    """Osa X: tačke na početku sata, oznake i podeoci samo na mestima iz time_labels."""
-    labels = time_labels(inputs)
+    """Satnice u četvoročasovnom razmaku, uz datum na ponoć za svaki dan."""
+    labels = []
+    days = (inputs.timestamps[-1].date() - inputs.timestamps[0].date()).days + 1
+    for i, timestamp in enumerate(inputs.timestamps):
+        if timestamp.hour % 4:
+            labels.append("")
+        elif timestamp.hour == 0 and i and days <= 2:
+            labels.append(f"{fmt_day(timestamp)} 00:00")
+        else:
+            labels.append(fmt_time(timestamp))
+    labels.append("")
     return {
         "type": "category",
         "boundaryGap": False,
         "data": list(range(len(labels))),
         "axisLine": {"lineStyle": {"color": theme_var("--border-strong")}},
         "axisTick": {":interval": f"(index) => {_pick(labels, 'index')} !== ''"},
-        "axisLabel": {"interval": 0, ":formatter": f"(value, index) => {_pick(labels, 'index')}"},
+        "axisLabel": {"interval": 0, "hideOverlap": True,
+                      ":formatter": f"(value, index) => {_pick(labels, 'index')}"},
     }
 
 
-def _value_axis(name: str, fraction_digits: int = 0) -> dict:
+def _day_labels(inputs: HourlyInputs, days: int) -> list[str] | None:
+    """Datumi iznad grafikona kada period obuhvata više od dva dana."""
+    if days <= 2:
+        return None
+    start = inputs.timestamps[0].date()
+    return [fmt_date(start + timedelta(days=offset)) for offset in range(days)]
+
+
+def _value_axis(minimum: float, maximum: float) -> dict:
     """Osa Y sa nazivom i brojevima u srpskom formatu (1.250; 0,05)."""
-    locale = f"{{minimumFractionDigits: {fraction_digits}}}"
     return {
         "type": "value",
-        "name": name,
-        "nameLocation": "middle",
-        "nameGap": theme_px("--chart-name-gap"),
-        "axisLabel": {":formatter": f"(value) => value.toLocaleString('sr-Latn', {locale})"},
-        "splitLine": {"lineStyle": {"color": theme_var("--border-light")}},
+        "min": minimum,
+        "max": maximum,
+        "interval": (maximum - minimum) / 4,
+        "axisLabel": {"show": False},
+        "axisLine": {"show": False},
+        "axisTick": {"show": False},
+        "splitLine": {"showMinLine": False,
+                      "lineStyle": {"color": theme_var("--border"), "width": 1.25}},
     }
 
 
-def _line(name: str, values: list[float], color: str, area: bool) -> dict:
+def _line(name: str, values: list[float], color: str, area: bool, dense: bool = False) -> dict:
     series = {
         "name": name,
         "type": "line",
         "data": values,
         "color": theme_var(color),
-        "smooth": True,  # zaglađena kriva, kao na slikama; tačke su stvarne satne vrednosti
+        "smooth": not dense,
+        "showSymbol": not dense,
         "symbol": "circle",
         "symbolSize": theme_px("--chart-symbol-size"),
         "lineStyle": {"width": theme_px("--chart-line-width")},
@@ -143,9 +220,13 @@ def _legend(items: list[tuple[str, str]]) -> None:
 def energy_balance(result: SimulationResult) -> None:
     """Energetski bilans Greedy rasporeda po satu (tasks/06 §6.4)."""
     balance, inputs = result.greedy.balance, result.inputs
+    hours_per_day = day_hours(inputs)
     series = [("Solarna proizvodnja", balance.pv_kw, "--solar"),
               ("Ukupno opterećenje DC", balance.load_kw, "--load"),
               ("Snaga iz mreže", balance.grid_kw, "--grid")]
+    # vrh ose: prvi umnožak od 500 kW koji nije manji od najveće vrednosti (i za decimale, 1000,5 → 1500)
+    y_max = max(500, math.ceil(max(max(values) for _, values, _ in series) / 500) * 500)
+    y_ticks = [fmt_kw(y_max * i / 4).removesuffix(" kW") for i in range(4, -1, -1)]
     tips = ["<br>".join([fmt_datetime(t)] + [f"{name}: {fmt_kw(values[i])}"
                                              for name, values, _ in series])
             for i, t in enumerate(inputs.timestamps)]
@@ -154,24 +235,27 @@ def energy_balance(result: SimulationResult) -> None:
             _legend([(name, color) for name, _, color in series])
         _echart({
             "xAxis": _time_axis(inputs),
-            "yAxis": _value_axis("Snaga (kW)"),
+            "yAxis": _value_axis(0, y_max),
             "tooltip": {"trigger": "axis", ":formatter": f"(p) => {_pick(tips, 'p[0].dataIndex')}"},
             "series": [_line(name, values, color, area=True) for name, values, color in series],
-        })
+        }, hours_per_day, "Snaga (kW)", y_ticks, _day_labels(inputs, len(hours_per_day)))
 
 
 def price(result: SimulationResult) -> None:
     """Satna cena električne energije za period simulacije (tasks/06 §6.5)."""
     inputs = result.inputs
+    hours_per_day = day_hours(inputs)
     tips = [f"{fmt_datetime(t)}<br>Cena: {fmt_price(p)}"
             for t, p in zip(inputs.timestamps, inputs.price_eur_per_kwh)]
+    y_max = max(0.05, (int(max(inputs.price_eur_per_kwh) * 20 + 0.999999)) / 20)
+    y_ticks = [fmt_price(y_max * i / 4).removesuffix(" €/kWh") for i in range(4, -1, -1)]
     with card("Cena električne energije", "schedule"):
         _echart({
             "xAxis": _time_axis(inputs),
-            "yAxis": _value_axis("Cena (€/kWh)", fraction_digits=2),
+            "yAxis": _value_axis(0, y_max),
             "tooltip": {"trigger": "axis", ":formatter": f"(p) => {_pick(tips, 'p[0].dataIndex')}"},
             "series": [_line("Cena", inputs.price_eur_per_kwh, "--grid", area=False)],
-        })
+        }, hours_per_day, "Cena (€/kWh)", y_ticks, _day_labels(inputs, len(hours_per_day)))
 
 
 def chart_grid(result: SimulationResult) -> None:
@@ -228,20 +312,51 @@ def gantt(result: SimulationResult) -> None:
     """
     inputs = result.inputs
     hours = len(inputs.timestamps)
+    days = (inputs.timestamps[-1].date() - inputs.timestamps[0].date()).days + 1
+    timeline_width = "100%" if days == 1 else f"{max(hours * 24, 576)}px"
     marks = [(index / hours * 100, text) for index, text in enumerate(time_labels(inputs)) if text]
     jobs = schedule_order(result.greedy.scheduled_jobs)
     with card("Raspored AI poslova (Gantov dijagram)", "calendar_month"):
-        with ui.element("div").classes("gantt"):
-            with ui.element("div").classes("gantt-axis"):
-                with ui.element("div").classes("gantt-track"):
-                    for left, text in marks:
-                        ui.label(text).classes("gantt-tick").style(f"left: {left:.4f}%")
+        gantt_classes = "gantt gantt--single-day" if days == 1 else "gantt"
+        with ui.element("div").classes(gantt_classes).style(
+            f"--gantt-timeline-width: {timeline_width}"
+        ):
             with ui.element("div").classes("gantt-body"):
-                with ui.element("div").classes("gantt-grid"):
-                    for left, _ in marks:
-                        ui.element("div").classes("gantt-line").style(f"left: {left:.4f}%")
-                for item in jobs:
-                    _gantt_row(item, inputs)
+                with ui.element("div").classes("gantt-names"):
+                    with ui.element("div").classes("gantt-names-scroll"):
+                        for item in jobs:
+                            ui.label(item.job.naziv).classes("gantt-name")
+                with ui.element("div").classes("gantt-timeline-scroll"):
+                    with ui.element("div").classes("gantt-timeline-content"):
+                        with ui.element("div").classes("gantt-axis"):
+                            with ui.element("div").classes("gantt-track"):
+                                for left, text in marks:
+                                    tick_classes = "gantt-tick"
+                                    if left == 0:
+                                        tick_classes += " gantt-tick-start"
+                                    elif left == 100:
+                                        tick_classes += " gantt-tick-end"
+                                    ui.label(text).classes(tick_classes).style(f"left: {left:.4f}%")
+                        with ui.element("div").classes("gantt-grid"):
+                            for left, _ in marks:
+                                ui.element("div").classes("gantt-line").style(f"left: {left:.4f}%")
+                        for item in jobs:
+                            _gantt_timeline_row(item, inputs)
+        ui.timer(0.1, lambda: ui.run_javascript("""
+            document.querySelectorAll('.gantt').forEach((gantt) => {
+                const timeline = gantt.querySelector('.gantt-timeline-scroll');
+                const names = gantt.querySelector('.gantt-names-scroll');
+                if (!timeline || !names || timeline.dataset.verticalSync) return;
+                timeline.addEventListener('scroll', () => { names.scrollTop = timeline.scrollTop; });
+                names.addEventListener('wheel', (event) => {
+                    if (event.deltaY) {
+                        timeline.scrollTop += event.deltaY;
+                        event.preventDefault();
+                    }
+                }, {passive: false});
+                timeline.dataset.verticalSync = 'true';
+            });
+        """), once=True)
 
 
 def schedule_order(scheduled_jobs: list[ScheduledJob]) -> list[ScheduledJob]:
@@ -249,10 +364,9 @@ def schedule_order(scheduled_jobs: list[ScheduledJob]) -> list[ScheduledJob]:
     return sorted(scheduled_jobs, key=lambda s: (s.start_h is None, s.start_h or 0, s.job.id))
 
 
-def _gantt_row(item: ScheduledJob, inputs: HourlyInputs) -> None:
+def _gantt_timeline_row(item: ScheduledJob, inputs: HourlyInputs) -> None:
     job, hours = item.job, len(inputs.timestamps)
     with ui.element("div").classes("gantt-row"):
-        ui.label(job.naziv).classes("gantt-name")
         with ui.element("div").classes("gantt-track"):
             if item.start_h is None:  # neraspoređen: crvena oznaka i tekst umesto trake
                 with ui.element("div").classes("badge tone-danger") as marker:

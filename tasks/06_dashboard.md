@@ -73,11 +73,14 @@ Strelica i boja promene dolaze iz `metrics.compare`: zelena ako je promena povol
 - Kartica sa ikonom `show_chart` i naslovom „Energetski bilans“. Legenda je u istom redu desno od naslova: tačke + „Solarna proizvodnja“, „Ukupno opterećenje DC“, „Snaga iz mreže“.
 - Serije i boje: solar `#FFB82E`, opterećenje `#2787F5`, mreža `#9147D5`. Linije sa tačkama i blago popunjenom površinom ispod.
 - Osa X za jednodnevni period: 00:00–24:00, oznake svaka 4 sata (`00_plan.md` §1.9; slika ide do 23:00). Tačke su na početku sata (00:00 … 23:00). Osa Y: „Snaga (kW)“. Tooltip sa vremenom i sve tri vrednosti.
+- Osa Y ima 5 oznaka (0 do vrh, 4 jednaka koraka). Vrh je prvi umnožak od 500 kW koji nije manji od najveće vrednosti (najmanje 500 kW). Naziv i brojevi ose Y su posebna kolona levo od grafikona, van skrola, pa ostaju vidljivi dok se grafikon skroluje.
+- Period od više dana (odluka autora, `00_plan.md` §1.9): grafikon je širok `broj dana × 100 %` širine kartice i skroluje se vodoravno; širine dana prate broj sati (`day_hours`), pa su i dani od 23 i 25 sati na pravom mestu. Oznake ose ostaju na 4 sata, a ponoć svakog dana je isprekidana vertikalna linija (`--border-strong`). Za 2 dana datum piše na osi u ponoć („14.06. 00:00“). Za više od 2 dana iznad grafikona je red datuma („13.06.2023“ …), po jedan iznad svakog dana.
 
 ### 6.5. Cena električne energije
 
 - Ikona `schedule` / `paid`, naslov „Cena električne energije“, bez legende.
 - Linija `#9147D5` sa tačkama, osa Y „Cena (€/kWh)“, osa X ista kao kod bilansa.
+- Osa Y kao kod bilansa (5 oznaka, kolona van skrola), sa vrhom zaokruženim naviše na 0,05 €/kWh (najmanje 0,05). Period od više dana isto kao kod bilansa (§6.4).
 
 ### 6.6. Raspored AI poslova (Gantov dijagram)
 
@@ -87,6 +90,7 @@ Strelica i boja promene dolaze iz `metrics.compare`: zelena ako je promena povol
 - Neraspoređen posao: red sa crvenom oznakom i tekstom „Neraspoređen“ umesto trake.
 - Tooltip po UI specifikaciji §12. Pozicije traka isključivo iz `SimulationResult` (Greedy).
 - Ako ima više poslova nego što staje u visinu kartice, kartica ima unutrašnji vertikalni skrol.
+- Period od više dana (odluka autora, `00_plan.md` §1.9): vremenska osa ima po jednu oznaku na početku svakog dana („13.06.“ …), a širina je 24 px po satu (najmanje 576 px), sa vodoravnim skrolom. Kolona sa nazivima poslova ostaje na mestu pri vodoravnom skrolu, a pri vertikalnom skrolu se pomera zajedno sa trakama. Za jedan dan Gantt je širok kao kartica, bez vodoravnog skrola.
 
 ### 6.7. Poređenje algoritama
 
