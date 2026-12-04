@@ -165,6 +165,8 @@ Svaki red je stvaran sat bez dopunjavanja i spajanja. Skripta proverava da nema 
 
 `data/processed/base_load_profile.csv`: kolone `hour, base_load_kw`, 24 vrednosti koje se ponavljaju za svaki dan perioda.
 
+Osnovna potrošnja predstavlja neodloživo opterećenje data centra, odnosno sve što mora da radi odmah i ne može da se pomeri na kasniji termin: odgovaranje na upite korisnika AI modelima, hlađenje, mrežnu opremu, diskove i servere koji su stalno uključeni. Model je jedan zbirni broj po satu, bez podele na ove delove. Odloživi su samo AI poslovi iz §5 (trening, batch obrada, evaluacija).
+
 Oblik prati primer iz `docs/izvori_podataka_za_projekat.md` §4 (35 → 40 → 45 → 50 → 38 kW u 00, 06, 12, 18 i 23 h), pomnožen približno 11,5 puta do skale aplikacije (~400–600 kW):
 
 - 00–18 h: raste za 10 kW po satu, od 400 do 580 kW;
