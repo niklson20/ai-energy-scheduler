@@ -11,9 +11,14 @@ from app.layout import ASSETS_URL, IMAGES_DIR, card, image_slot, page_layout, th
 
 TITLE = "O aplikaciji"
 SUBTITLE = "Energetski svesno raspoređivanje AI poslova"
-GOAL_TEXT = ("Aplikacija efikasno raspoređuje odložive AI poslove u mikromreži data centra, uz "
-             "uvažavanje solarne proizvodnje, cene električne energije, rokova poslova i "
-             "ograničenja snage mreže.")
+# tekst autora (tasks/10 §10.2)
+GOAL_TEXT = ("Cilj projekta je smanjenje troškova električne energije i bolje iskorišćenje "
+             "solarne energije u data centru kroz pametno raspoređivanje odloživih AI poslova "
+             "(treniranje modela, batch obrada). Aplikacija za svaki posao pronalazi najpovoljnije "
+             "vreme početka između trenutka prispeća i krajnjeg roka — birajući periode kada je "
+             "solarna proizvodnja veća ili cena struje niža — uz poštovanje maksimalnog "
+             "opterećenja mreže. Uspešnost optimizacije meri se poređenjem sa standardnim "
+             "(naivnim) rasporedom, gde se svaki posao pokreće odmah po dolasku.")
 IMAGE = "o_aplikaciji_data_centar.png"
 
 # oznake ispod cilja (tasks/10 §10.2): (tekst u dva reda, ikona, ton)

@@ -32,7 +32,7 @@ Tehnologije — 3 pločice (cela širina)
 ### 10.2. Cilj projekta
 
 - Kartica sa ikonom `track_changes` (meta, plava) i naslovom „Cilj projekta“.
-- Tekst (≈ 16 px): „Aplikacija efikasno raspoređuje odložive AI poslove u mikromreži data centra, uz uvažavanje solarne proizvodnje, cene električne energije, rokova poslova i ograničenja snage mreže.“
+- Tekst (≈ 16 px), tekst autora (odluka autora; duži od teksta sa slike, jer je kartica sa kratkim tekstom bila poluprazna): „Cilj projekta je smanjenje troškova električne energije i bolje iskorišćenje solarne energije u data centru kroz pametno raspoređivanje odloživih AI poslova (treniranje modela, batch obrada). Aplikacija za svaki posao pronalazi najpovoljnije vreme početka između trenutka prispeća i krajnjeg roka — birajući periode kada je solarna proizvodnja veća ili cena struje niža — uz poštovanje maksimalnog opterećenja mreže. Uspešnost optimizacije meri se poređenjem sa standardnim (naivnim) rasporedom, gde se svaki posao pokreće odmah po dolasku.“
 - Ispod su četiri oznake jednake širine u jednom redu, svaka sa svetlom obojenom pozadinom, ikonom levo i tekstom u dva reda:
 
   | Tekst | Ikona | Pozadina / boja ikone |
