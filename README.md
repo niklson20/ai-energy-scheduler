@@ -6,6 +6,8 @@
 
 Ostale stranice: [Podešavanja](docs/screenshots/podesavanja.png), [Rezultati](docs/screenshots/rezultati.png), [Izveštaj](docs/screenshots/izvestaj.png), [O aplikaciji](docs/screenshots/o_aplikaciji.png).
 
+Izveštaj o projektu (arhitektura, algoritam, scenariji, mogućnosti integracije): [docs/izvestaj.md](docs/izvestaj.md).
+
 ## Ključni rezultati
 
 Tri scenarija iz projektnog zadatka, sa realnim satnim podacima za 2023. godinu, limitom mreže 1.000 kW i solarnom elektranom od 1.500 kW (Greedy u odnosu na naivni raspored):
@@ -138,4 +140,4 @@ Projekat je rađen prema planu, fazu po fazu:
 
 - [tasks/00_plan.md](tasks/00_plan.md): usvojene odluke (domenski model, algoritmi, scenariji, odluke o izgledu), arhitektura i spisak faza;
 - `tasks/01_podaci.md` … `tasks/11_testiranje_i_predaja.md`: zadaci i kriterijumi prihvatanja svake faze;
-- [docs/](docs/): projektni zadatak, izvori podataka, UI specifikacija i referentne slike izgleda svake stranice (`docs/UI_slike/`).
+- [docs/](docs/): izveštaj o projektu ([docs/izvestaj.md](docs/izvestaj.md)), projektni zadatak, izvori podataka, UI specifikacija i referentne slike izgleda svake stranice (`docs/UI_slike/`).
