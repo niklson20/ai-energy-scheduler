@@ -30,11 +30,11 @@ Nazivi i opisi su iz `00_plan.md` §1.6.
 - Detalji odluke (dogovoreni sa autorom):
   - **Gde se prave kopije:** funkcija `jobs_for_period` u `simulation/scenarios.py` (4.1). UI je poziva pri izboru scenarija i pri promeni perioda, pa je u `SimulationParams.jobs` cela lista poslova za period (sati od početka perioda). `run_simulation` radi nad `params.jobs` bez izmena.
   - **ID kopija:** prvi dan zadržava originalni ID, a kopije za sledeće dane dobijaju sufiks dana: `AI-001`, `AI-001-2`, `AI-001-3` … Naziv kopije je isti kao kod originala. Jednodnevni period ostaje neizmenjen.
-  - **Dani sa 23 i 25 sati:** kopija za dan k ima dolazak i rok pomerene za broj sati (redova) svih prethodnih dana. Na danu sa 25 sati rok 24 pada u 23:00 (faza 02, 2.2.1). Provera je samo `rok_h ≤ broj sati perioda` (ispod): jednodnevni period 26. 3. 2023. daje grešku za poslove sa rokom 24, a ako je 26. 3. usred perioda, rok 24 kopije za taj dan pada u 01:00 sledećeg dana.
+  - **Dani sa 23 i 25 sati (odluka autora):** aplikacija se prilagođava svakom danu, bez grešaka. Sati dolaska i roka u dnevnom skupu su vreme na satu tog dana (dolazak 3 = 03:00, rok 24 = ponoć). `jobs_for_period` ih za svaki dan pretvara u redni broj sata u danu (broj sati tog dana pre tog vremena), pa dodaje broj sati (redova) svih prethodnih dana. Običan dan ostaje neizmenjen. Na 26. 3. 2023 (23 sata, nema 02:00) dolazak 02:00 postaje 03:00, a rok 24 postaje 23 (ponoć). Na 29. 10. 2023 (25 sati, 02:00 dvaput) dolazak 02:00 je prvo 02:00, 03:00 je sat 4, a rok 24 postaje 25 (ponoć). Posao kome je zbog nestalog sata prozor kraći od trajanja uklapa se u dan: rok se produžava za nestali sat, a ako bi prešao ponoć, rok je ponoć i dolazak se pomera ranije (npr. „Mnogo poslova“ na 26. 3.: AI-024 03:00–04:00, AI-032 03:00–07:00).
   - **Promena perioda posle ručne izmene poslova:** promena perioda pravi nove kopije iz dnevnog skupa poslednjeg izabranog scenarija. Ako je `jobs_modified`, pre toga se traži potvrda istim dijalogom kao pri izboru scenarija (`07_podesavanja.md` §7.3); na „Ne“ period se ne menja. Bez ručnih izmena kopije se prave bez pitanja.
   - **Duga lista kopija na Podešavanjima:** jedna tabela sa svim poslovima perioda, sortirana po najranijem pokretanju, fiksne visine sa skrolom unutar kartice (`07_podesavanja.md` §7.4).
 - Validacija proverava `rok_h ≤ broj sati perioda`, odnosno broj redova u izdvojenom periodu (`len(inputs.timestamps)`), a ne `24 × broj dana`, jer dani prelaska na letnje i zimsko vreme imaju 23 i 25 sati (faza 02, 2.2.1).
-- Posao čiji je rok posle kraja perioda daje **jasnu grešku**, npr. „Posao AI-003: rok (24. sat) je posle kraja perioda od 23 sata.“ To se dešava sa poslovima scenarija na dan 26. 3. 2023, koji ima 23 sata. Rok se ne skraćuje automatski i poslovi se ne menjaju. Korisnik menja period ili posao.
+- Poslovi scenarija uvek staju u izabrani period, i na danima sa 23 i 25 sati (iznad). Provera roka u `run_simulation` ostaje za poslove sa rednim brojevima sati van perioda (npr. lista poslova napravljena za drugi period): takav posao daje jasnu grešku sa ID-om posla, a rok se ne skraćuje.
 
 ### 4.3. `simulation/runner.py`
 
@@ -105,7 +105,8 @@ Poruke o greškama u `simulation/data_loader.py` (faza 02) sada pišu datum kao 
 - `validate_job` vraća iste poruke kao dosadašnja validacija u `load_jobs`, a postojeći testovi za `load_jobs` i dalje prolaze.
 - Poruke o greškama za period (npr. period van dostupnih podataka) prikazuju datume u formatu `dd.mm.gggg`.
 - Limit mreže niži od osnovne potrošnje daje upozorenje u `result.warnings` i odgovarajuću stavku u `detailed_analysis`.
-- Rok veći od broja sati perioda daje jasnu grešku (npr. posao sa `rok_h = 24` na dan sa 23 sata, 26. 3. 2023).
+- Rok veći od broja sati perioda daje jasnu grešku (npr. posao sa `rok_h = 24` prosleđen direktno u `run_simulation` za dan sa 23 sata, 26. 3. 2023).
+- Sva tri scenarija rade bez greške na 26. 3. i 29. 10. 2023 i u periodima preko tih dana, jer `jobs_for_period` prilagođava poslove danu (4.2).
 
 ---
 

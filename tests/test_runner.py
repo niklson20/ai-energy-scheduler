@@ -170,8 +170,9 @@ def test_period_obrnut_datumi_dd_mm_gggg():
 
 
 def test_rok_posle_kraja_perioda_od_23_sata():
-    # 26. 3. 2023. ima 23 sata; poslovi osnovnog skupa sa rokom 24 (npr. AI-003) ne staju u period.
-    # Rok se ne skraćuje automatski: dobija se greška.
+    # run_simulation radi sa rednim brojevima sati: rok 24 u periodu od 23 sata (26. 3. 2023) je
+    # posle kraja perioda i daje grešku, a posao se ne menja. Poslove scenarija za takav dan
+    # prilagođava jobs_for_period (test_scenariji_rade_na_danima_promene_vremena).
     params = scenario_params("visok_solar", datum_od=date(2023, 3, 26), datum_do=date(2023, 3, 26))
     with pytest.raises(ValueError) as error:
         run_simulation(params)
@@ -221,25 +222,60 @@ def test_kopije_za_dva_dana():
     assert daily[0].id == "AI-001" and daily[0].dolazak_h == 3  # dnevni skup nije izmenjen
 
 
-@pytest.mark.parametrize("od, do, offset", [
-    # pomak drugog dana = broj sati (redova) prvog dana
-    (date(2023, 3, 26), date(2023, 3, 27), 23),   # 26. 3. ima 23 sata
-    (date(2023, 10, 29), date(2023, 10, 30), 25),  # 29. 10. ima 25 sati
+@pytest.mark.parametrize("od, do, first, second", [
+    # dolazak 03:00 i rok 12:00 su vreme na satu; drugi dan počinje posle svih sati prvog dana
+    (date(2023, 3, 26), date(2023, 3, 27), (2, 11), (23 + 3, 23 + 12)),   # 26. 3.: nema 02:00
+    (date(2023, 10, 29), date(2023, 10, 30), (4, 13), (25 + 3, 25 + 12)),  # 29. 10.: 02:00 dvaput
 ])
-def test_kopije_preko_promene_vremena(od, do, offset):
+def test_kopije_preko_promene_vremena(od, do, first, second):
     daily = [Job("A", "Posao A", "batch", 100, 1, 3, 12)]
     jobs = jobs_for_period(daily, od, do)
-    assert [(j.id, j.dolazak_h, j.rok_h) for j in jobs] == [
-        ("A", 3, 12), ("A-2", 3 + offset, 12 + offset)]
+    assert [(j.id, j.dolazak_h, j.rok_h) for j in jobs] == [("A", *first), ("A-2", *second)]
 
 
 def test_kopije_kada_je_dan_od_23_sata_poslednji():
-    # 25.–26. 3. 2023: 24 + 23 = 47 sati. Kopija posla sa rokom 24 za 26. 3. ima rok 24 + 24 = 48,
-    # što je posle kraja perioda → greška u run_simulation (rok se ne skraćuje)
+    # 25.–26. 3. 2023: 24 + 23 = 47 sati. Rok 24 (ponoć) kopije za 26. 3. je kraj perioda (47).
     daily = [Job("A", "Posao A", "batch", 100, 1, 20, 24)]
     jobs = jobs_for_period(daily, date(2023, 3, 25), date(2023, 3, 26))
-    assert jobs[1].rok_h == 48
-    assert validate_job(jobs[1], 47) == ["A-2: rok mora biti ≤ 47"]
+    assert (jobs[1].dolazak_h, jobs[1].rok_h) == (24 + 19, 47)  # 26. 3. 20:00 – 27. 3. 00:00
+    assert validate_job(jobs[1], 47) == []
+
+
+@pytest.mark.parametrize("day, expected", [
+    # (dolazak, rok) za vreme na satu 02:00, 03:00 i ponoć (24)
+    (date(2023, 6, 13), [(2, 3), (3, 24)]),    # običan dan: bez promene
+    (date(2023, 3, 26), [(2, 3), (2, 23)]),    # 02:00 ne postoji → 03:00; ponoć je 23
+    (date(2023, 10, 29), [(2, 4), (4, 25)]),   # prvo 02:00; 03:00 je 4; ponoć je 25
+])
+def test_vreme_na_satu_u_dan_promene_vremena(day, expected):
+    daily = [Job("A", "Posao A", "batch", 100, 1, 2, 3), Job("B", "Posao B", "batch", 100, 1, 3, 24)]
+    jobs = jobs_for_period(daily, day, day)
+    assert [(j.dolazak_h, j.rok_h) for j in jobs] == expected
+
+
+def test_posao_bez_dovoljno_vremena_se_uklapa_u_dan_od_23_sata():
+    # mnogo_poslova na 26. 3. 2023 (nema 02:00): AI-024 (02:00–03:00, 1 h) i AI-032 (02:00–06:00,
+    # 4 h) imaju prozor kraći od trajanja, pa se rok produžava za nestali sat: 03:00–04:00 i
+    # 03:00–07:00 (redni brojevi 2–3 i 2–6). Posao koji bi prešao ponoć pomera dolazak ranije.
+    daily = get_scenario("mnogo_poslova")["jobs"]
+    jobs = {j.id: j for j in jobs_for_period(daily, date(2023, 3, 26), date(2023, 3, 26))}
+    assert (jobs["AI-024"].dolazak_h, jobs["AI-024"].rok_h) == (2, 3)
+    assert (jobs["AI-032"].dolazak_h, jobs["AI-032"].rok_h) == (2, 6)
+    # C: 02:00–03:00, 2 h → 03:00–05:00; D: 02:00–24:00, 22 h → rok ostaje ponoć (23), dolazak 1
+    late = [Job("C", "Posao C", "batch", 100, 2, 2, 3), Job("D", "Posao D", "batch", 100, 22, 2, 24)]
+    assert [(j.dolazak_h, j.rok_h) for j in jobs_for_period(late, date(2023, 3, 26),
+                                                             date(2023, 3, 26))] == [(2, 4), (1, 23)]
+
+
+@pytest.mark.parametrize("od, do", [
+    (date(2023, 3, 26), date(2023, 3, 26)), (date(2023, 10, 29), date(2023, 10, 29)),
+    (date(2023, 3, 25), date(2023, 3, 27)), (date(2023, 10, 28), date(2023, 10, 30)),
+])
+@pytest.mark.parametrize("scenario_id", list(SCENARIOS))
+def test_scenariji_rade_na_danima_promene_vremena(scenario_id, od, do):
+    jobs = jobs_for_period(get_scenario(scenario_id)["jobs"], od, do)
+    result = run_simulation(scenario_params(scenario_id, datum_od=od, datum_do=do, jobs=jobs))
+    assert len(result.greedy.scheduled_jobs) == len(jobs)
 
 
 # --- validate_job ---

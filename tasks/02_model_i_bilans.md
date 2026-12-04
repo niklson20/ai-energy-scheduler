@@ -38,7 +38,7 @@ Korisnik može izabrati bilo koji period iz `simulation_data.csv` (vidi `data/RE
   - Ne pretpostavljati 24 sata po danu (npr. `range(24)` ili `broj_dana × 24`). Broj sati perioda je broj redova u izdvojenom periodu.
   - Vremenske oznake čitati sa pomakom od UTC; bez pomaka bi se dva sata 02:00 29. 10. spojila u jedan.
   - Osnovna potrošnja se dodeljuje po satu lokalnog vremena iz vremenske oznake (`base_load_profile.csv`, kolona `hour`): 26. 3. nema vrednost za sat 2, a 29. 10. se vrednost za sat 2 koristi dva puta.
-  - `dolazak_h` i `rok_h` su sati od početka perioda (faza 01, 1.5), odnosno redni brojevi redova. Na danu sa 25 sati `rok_h = 24` zato pada u 23:00 po lokalnom vremenu.
+  - `dolazak_h` i `rok_h` su sati od početka perioda (faza 01, 1.5), odnosno redni brojevi redova. Sati iz dnevnog skupa poslova (CSV) su vreme na satu, pa ih `jobs_for_period` za dane sa 23 i 25 sati pretvara u redne brojeve redova (`04_scenariji_i_runner.md` §4.2): rok 24 (ponoć) je 23 na danu sa 23 sata i 25 na danu sa 25 sati.
 - **Cena 0.** U 15 sati 2023. cena je tačno 0 €/kWh (realni podaci, nema negativnih cena). To je ispravna vrednost, a ne nedostajući podatak:
   - ne proveravati podatke sa `if not cena` niti tretirati 0 kao prazno polje;
   - ne deliti cenom;
