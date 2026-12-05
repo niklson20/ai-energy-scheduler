@@ -21,7 +21,7 @@ Tri scenarija iz projektnog zadatka, sa realnim satnim podacima za 2023. godinu,
 | Nezavršeni poslovi | 0 → 0 | 0 → 4 | 0 → 11 |
 
 - U sunčan dan Greedy pomera poslove ka podnevu, koristi svu solarnu proizvodnju i štedi 14,6 % troška za isti obavljeni posao.
-- U druga dva scenarija Greedy ne pokreće sve poslove, jer za njih nema termina u roku ispod limita mreže. Manji trošak i emisija tada **nisu ušteda za isti obavljeni posao**, jer naivni raspored plaća i te poslove. Aplikacija to navodi i u zaključku.
+- U druga dva scenarija Greedy ne pokreće sve poslove, jer za njih ne nalazi termin u roku ispod limita mreže. Manji trošak i emisija tada **nisu ušteda za isti obavljeni posao**, jer naivni raspored plaća i te poslove. Aplikacija to navodi i u zaključku.
 - Naivni raspored probija limit mreže od 1.000 kW u sva tri scenarija, a Greedy ga poštuje.
 
 Tabele po scenarijima i tumačenje: [docs/rezultati/rezultati_scenarija.md](docs/rezultati/rezultati_scenarija.md).
@@ -64,6 +64,12 @@ Simulacija jednog scenarija bez korisničkog interfejsa (tabela pokazatelja, ras
 python -m simulation.runner --scenario visok_solar     # ili nizak_solar, mnogo_poslova
 ```
 
+Poređenje Greedy-ja sa potpunom pretragom termina za scenarije u kojima Greedy ne pokreće sve poslove (traje oko dva minuta):
+
+```bash
+python scripts/greedy_vs_exact.py
+```
+
 Pripremljeni podaci su u repozitorijumu, pa za pokretanje nije potrebno ništa preuzimati.
 
 ## Struktura projekta
@@ -90,7 +96,7 @@ ai-energy-scheduler/
 │   ├── assets/          # ilustracije, logotipi i font za PDF
 │   └── styles/theme.css # boje, tipografija i dimenzije
 ├── data/                # realni satni podaci, osnovna potrošnja i skupovi poslova
-├── scripts/             # preuzimanje i priprema podataka
+├── scripts/             # preuzimanje i priprema podataka, poređenje Greedy-ja sa potpunom pretragom
 ├── tests/               # pytest testovi za simulation/
 ├── docs/
 │   ├── zadatak/         # projektni zadatak, izvori podataka, UI specifikacija, slike izgleda
