@@ -1,17 +1,17 @@
 # Energetski svesno raspoređivanje AI poslova u mikromreži data centra
 
 
+**Predmet:** Napredni infrastrukturni sistemi\
+**Student:** Nikola Jovičić\
+**Broj indeksa:** E5 36/2026\
+**Izvorni kod:** https://github.com/niklson20/ai-energy-scheduler
+
+
 ## 1. Uvod
 
-Data centri specijalizovani za veštačku inteligenciju troše mnogo električne energije. Deo tog opterećenja čine računarski zahtevni, ali vremenski fleksibilni (odloživi) poslovi, kao što su treniranje modela, batch obrada podataka i evaluacija. Ako se ovi poslovi pokreću bez obzira na stanje u elektroenergetskom sistemu, u satima visoke cene ili niske proizvodnje iz obnovljivih izvora, rastu trošak, emisija CO₂ i opterećenje priključka na mrežu.
+Data centri specijalizovani za veštačku inteligenciju troše mnogo električne energije. Deo tog opterećenja čine odloživi poslovi, kao što su treniranje modela, batch obrada podataka i evaluacija. Ako se pokreću u satima visoke cene ili niske proizvodnje iz obnovljivih izvora, rastu trošak, emisija CO₂ i opterećenje priključka na mrežu.
 
-Cilj projekta je simulaciona aplikacija za raspoređivanje odloživih AI poslova u data centru koji ima sopstvenu solarnu elektranu. Aplikacija:
-
-- za svaki posao bira najjeftiniji izvodljiv termin početka u okviru njegovog roka, na osnovu satnih podataka o solarnoj proizvodnji i ceni električne energije;
-- poštuje zadatu maksimalnu snagu preuzimanja iz mreže;
-- poredi dobijeni raspored sa naivnim, u kome svaki posao počinje odmah po dolasku.
-
-Rasporedi se porede po pet pokazatelja: ukupan trošak električne energije, iskorišćenost solarne energije, ukupna emisija CO₂, vršna snaga preuzeta iz mreže i broj nezavršenih poslova. Aplikacija koristi realne istorijske satne podatke za Srbiju iz 2023. godine i simulirano opterećenje data centra, a korisnik kroz grafički interfejs menja parametre i ponovo pokreće simulaciju.
+Cilj projekta je simulaciona aplikacija koja za svaki odloživi AI posao u data centru sa sopstvenom solarnom elektranom bira najjeftiniji izvodljiv termin u okviru roka, uz poštovanje maksimalne snage iz mreže, i poredi taj raspored sa naivnim, u kome svaki posao počinje odmah po dolasku. Rasporedi se porede po pet pokazatelja: trošak električne energije, iskorišćenost solarne energije, emisija CO₂, vršna snaga iz mreže i broj nezavršenih poslova. Aplikacija koristi realne istorijske satne podatke za Srbiju iz 2023. godine, a korisnik kroz grafički interfejs menja parametre i ponovo pokreće simulaciju.
 
 ## 2. Opis sistema i ulazni podaci
 
@@ -19,48 +19,47 @@ Mikromreža ima tri dela: solarnu elektranu, priključak na elektroenergetsku mr
 
 ### 2.1. Komponente
 
-- **Solarna elektrana** (Novi Sad): proizvodnja po satu je `PV(t) = pv_kw_per_kwp(t) × instalisana snaga`. Instalisana snaga je parametar (podrazumevano 1.500 kW). Izražava se u kWp (vršna snaga panela), a 1 kWp odgovara 1 kW instalisane snage.
+- **Solarna elektrana** (Novi Sad): proizvodnja po satu je $PV(t) = p(t) \cdot P_{\text{inst}}$, gde je $p(t)$ proizvodnja po 1 kWp (kolona `pv_kw_per_kwp`), a $P_{\text{inst}}$ instalisana snaga. Instalisana snaga je parametar (podrazumevano 1.500 kW). Izražava se u kWp (vršna snaga panela), a 1 kWp odgovara 1 kW instalisane snage.
 - **Priključak na mrežu**: daje energiju koja nedostaje, po satnoj ceni i sa satnim faktorom emisije CO₂. Maksimalna snaga iz mreže je parametar (podrazumevano 1.000 kW).
 - **Data centar**: osnovna potrošnja (upiti korisnika, hlađenje, mrežna oprema) ne može da se pomeri. Odloživi su samo AI poslovi: trening modela, batch obrada i evaluacija.
 - **Modul za raspoređivanje** bira početak svakog posla, a **modul za bilans i analizu** računa energetski bilans po satu i pokazatelje.
 
 Višak solarne energije se gubi, jer model nema bateriju ni predaju u mrežu.
 
-**Podrazumevane vrednosti.** Osnovna potrošnja od 400–580 kW, zajedno sa AI poslovima, odgovara manjem data centru, za koji je priključak na mrežu reda 1.000 kW uobičajen. Limit od 1.000 kW je postavljen malo ispod vršne potrošnje naivnog rasporeda, da bi ograničenje mreže uticalo na raspored. Solarna elektrana od 1.500 kW proizvodi u Novom Sadu oko 1.290 kWh po instalisanom kW godišnje, što pokriva oko četvrtine godišnje potrošnje modela, a u sunčanom junskom danu i više od trećine. To je više nego što data centri obično dobijaju od panela na sopstvenom objektu, a elektrana ove snage zahteva nekoliko hektara zemljišta. Vrednost odgovara mikromreži u kojoj je elektrana na zemljištu pored data centra. Izabrana je i zato da solarna proizvodnja bude dovoljno velika da izbor termina poslova ima vidljiv efekat. Obe vrednosti korisnik može da promeni.
+**Podrazumevane vrednosti.** Limit od 1.000 kW je postavljen malo ispod vršne snage koju naivni raspored uzima iz mreže (oko 1.140 kW u prva dva scenarija), da bi ograničenje mreže uticalo na raspored. Solarna elektrana od 1.500 kW pokriva oko četvrtine godišnje potrošnje modela i dovoljno je velika da izbor termina ima vidljiv efekat. Obe vrednosti korisnik može da promeni.
 
 ### 2.2. Ulazni podaci
 
+Tabela 1 prikazuje ulazne podatke, njihove izvore i vrstu.
+
+*Tabela 1. Ulazni podaci, izvori i vrsta podataka*
+
 | Podatak | Jedinica | Izvor | Vrsta |
 | --- | --- | --- | --- |
-| Solarna proizvodnja po 1 kWp, Novi Sad, 2023 | kW | PVGIS (EU JRC), baza SARAH3 [1] | realni podaci |
+| Solarna proizvodnja po 1 kWp, Novi Sad, 2023. | kW | PVGIS (EU JRC), baza SARAH3 [1] | realni podaci |
 | Cena električne energije za Srbiju, day-ahead | €/kWh | Ember (podaci ENTSO-E), CC-BY-4.0 [2] | realni podaci |
 | Faktor emisije CO₂ | g/kWh | izračunat iz ENTSO-E proizvodnje po vrsti elektrane [4] i faktora IPCC AR5 [5] | realni podaci + faktori |
 | Osnovna potrošnja data centra | kW | sopstveni model, 400–580 kW, 11.760 kWh dnevno | simulirano |
 | AI poslovi | kW, h | sopstveni model, fiksni seed | simulirano |
 | Maksimalna snaga iz mreže, instalisana solarna snaga | kW | korisnik | parametar |
 
-Za ulazne podatke izabrani su javni izvori evropskih institucija i organizacija: Evropske komisije (PVGIS), udruženja evropskih operatora prenosnih sistema (ENTSO-E) i Međuvladinog panela za klimatske promene (IPCC). Gde god je bilo moguće, korišćeni su realni satni podaci za Srbiju. Simulirani su samo potrošnja data centra i AI poslovi, za koje javnih podataka nema.
+Gde god je bilo moguće, korišćeni su realni satni podaci za Srbiju iz javnih izvora. Simulirani su samo potrošnja data centra i AI poslovi, za koje javnih podataka nema.
 
-**Period.** Realni podaci pokrivaju period od 2. 1. do 31. 12. 2023, ukupno 364 dana, odnosno 8.736 sati. Svi izvori moraju da pokrivaju iste sate, a PVGIS nema satne podatke posle 2023. PVGIS počinje 1. 1. 2023. u 00:00 UTC, što je 01:00 po lokalnom vremenu, pa prvi dan nije potpun i izostavljen je. Svi izvori daju vreme u UTC i svedeni su na lokalno vreme `Europe/Belgrade`, sa tačnim brojem sati u danima promene vremena. Dan prelaska na letnje računanje vremena, kada se sat pomera jedan sat unapred, ima 23 sata (26. 3. 2023), a dan prelaska na zimsko, kada se sat vraća jedan sat unazad, ima 25 sati (29. 10. 2023).
+**Period.** Podaci pokrivaju period od 2. 1. do 31. 12. 2023. (8.736 sati), jer PVGIS nema satne podatke posle 2023. Vreme je svedeno na lokalno (`Europe/Belgrade`), pa dan prelaska na letnje računanje vremena ima 23 sata, a na zimsko 25.
 
-**Solarna proizvodnja.** PVGIS [1] je alat Zajedničkog istraživačkog centra Evropske komisije (JRC). Satnu proizvodnju PV sistema računa iz satelitskih merenja sunčevog zračenja (baza SARAH3) i meteoroloških podataka ERA5. Besplatan je, ne traži registraciju i nema ograničenja korišćenja rezultata. Profil je izračunat za Novi Sad (45,25° N, 19,84° E). Sistem ima 1 kWp, module od kristalnog silicijuma, gubitke od 14 % (podrazumevana vrednost PVGIS-a) i optimalan nagib 39° i azimut −3°, koje je izračunao PVGIS. Aplikacija ovaj profil množi instalisanom snagom.
+**Solarna proizvodnja** je satna proizvodnja sistema od 1 kWp u Novom Sadu iz PVGIS-a [1] (baza SARAH3, gubici 14 %, optimalan nagib 39°), koju aplikacija množi instalisanom snagom. **Cene** su day-ahead cene za Srbiju (ENTSO-E, preuzete od Embera [2]), proverene za 13. 6. 2023. na platformi Energy-Charts [3].
 
-**Cena električne energije.** Korišćene su day-ahead cene za Srbiju koje objavljuje ENTSO-E, preuzete od organizacije Ember [2]. Ember ih objavljuje kao besplatnu arhivu pod licencom CC-BY-4.0. Podaci za 2023. imaju svih 8.760 sati, bez rupa, duplikata i negativnih cena. Cene za 13. 6. 2023. su proverene i iste su kao na platformi Energy-Charts instituta Fraunhofer ISE [3].
+**Faktor emisije CO₂** za svaki sat je prosek emisionih faktora vrsta elektrana iz IPCC AR5 [5] (lignit 820, gas 490, biomasa 230, hidroelektrane 24, vetar 11 g/kWh), ponderisan stvarnom proizvodnjom po vrsti elektrane u Srbiji sa ENTSO-E [4]. Prosek za 2023. je 514 g/kWh (233–763 g/kWh), jer lignit daje 59,2 % proizvodnje.
 
-**Faktor emisije CO₂.** Satni faktor emisije izračunat je iz dva izvora:
-
-- stvarne proizvodnje po vrsti elektrane za Srbiju u 2023, sa ENTSO-E Transparency Platform [4] (serija „Actual Generation per Production Type“);
-- emisionih faktora po vrsti elektrane iz izveštaja IPCC AR5 [5], Annex III, tabela A.III.2. To su medijane emisije za ceo životni ciklus elektrane: sagorevanje goriva, vađenje i transport goriva i izgradnju. Zato i obnovljivi izvori imaju malu vrednost veću od nule.
-
-Faktor emisije za svaki sat je prosek emisionih faktora vrsta elektrana, ponderisan njihovom proizvodnjom. Lignit ima 820 g/kWh (IPCC nema poseban red za lignit, pa se koristi vrednost za ugalj), gas 490, biomasa 230, hidroelektrane 24, a vetar 11 g/kWh. Kategorija „ostalo“ (0,65 % proizvodnje) nema emisioni faktor i izostavljena je. U 2023. godini lignit daje 59,2 % proizvodnje u Srbiji, pa je prosečan faktor 514 g/kWh, u opsegu od 233 do 763 g/kWh. Faktor opisuje proizvodnju u Srbiji, bez uvoza i izvoza električne energije.
-
-**Osnovna potrošnja data centra.** Javni podaci o potrošnji konkretnog AI data centra po satu nisu dostupni, pa je napravljen sopstveni model. Profil prati oblik primera iz materijala za projekat, na nivou koji odgovara veličini sistema: 400, 460, 520, 580 i 430 kW u 00, 06, 12, 18 i 23 h. Od 00 do 18 h potrošnja raste za 10 kW po satu, od 400 do 580 kW, a od 19 do 23 h pada za 30 kW po satu, do 430 kW. Isti profil važi za svaki dan.
-
-**AI poslovi.** Iz istog razloga i AI poslovi su simulirani. Generiše ih skripta sa fiksnim seed-om, pa svako pokretanje daje iste poslove (poglavlje 2.3).
+**Osnovna potrošnja** je sopstveni model koji prati oblik primera iz materijala za projekat: raste za 10 kW po satu, od 400 kW u 00 h do 580 kW u 18 h, a zatim pada do 430 kW u 23 h. **AI poslove** generiše skripta sa fiksnim seed-om, pa su uvek isti.
 
 ### 2.3. AI poslovi
 
-Svaki posao ima snagu (kW), trajanje (h), najranije vreme početka (dolazak) i rok do kog mora da se završi. Posao se izvršava u jednom neprekidnom bloku i važi `dolazak ≤ početak` i `početak + trajanje ≤ rok`.
+Svaki posao ima snagu (kW), trajanje (h), najranije vreme početka (dolazak) i rok do kog mora da se završi. Posao se izvršava u jednom neprekidnom bloku i važi $\text{dolazak} \le \text{početak}$ i $\text{početak} + \text{trajanje} \le \text{rok}$.
+
+Tabela 2 prikazuje dva skupa poslova.
+
+*Tabela 2. Skupovi AI poslova*
 
 | Skup poslova | Broj poslova | Slobodan prozor (rok − dolazak − trajanje) | Ukupna energija |
 | --- | --- | --- | --- |
@@ -71,13 +70,36 @@ Snaga posla je 50–250 kW, a trajanje 1–4 h. Korisnik može da doda, izmeni i
 
 ## 3. Arhitektura aplikacije
 
-Aplikacija ima tri sloja: podatke (`data/`), simulaciju (`simulation/`) i korisnički interfejs (`app/`). Ključno pravilo je da interfejs poziva samo `run_simulation` i prikazuje rezultat, a proračun se nikada ne ponavlja u UI-ju. Zato se simulacija može testirati i pokretati bez interfejsa.
+Aplikacija ima tri sloja: podatke (`data/`), simulaciju (`simulation/`) i korisnički interfejs (`app/`), prikazana na slici 1. Ključno pravilo je da interfejs simulaciju pokreće samo preko `run_simulation` i da nijedan proračun ne ponavlja: za poređenje rasporeda, tekst zaključka, provere unosa i formatiranje brojeva koristi gotove funkcije iz `simulation/`. Zato se simulacija može testirati i pokretati bez interfejsa.
 
 ![Arhitektura aplikacije: tri sloja i tok jedne simulacije](arhitektura.png)
 
-Pune strelice su pozivi, od pozivaoca ka pozvanom delu. Moduli u isprekidanim okvirima su pomoćni i koriste ih i simulacija i interfejs.
+*Slika 1. Arhitektura aplikacije: tri sloja i tok jedne simulacije*
 
-### 3.1. Tok jedne simulacije
+Strelice pokazuju pozive i tok podataka, a natpis na strelici kaže šta se prenosi: `state.py` šalje parametre funkciji `run_simulation` i dobija `SimulationResult`, `data_loader.py` čita CSV fajlove, a skripte iz `scripts/` ih prave. Moduli u isprekidanim okvirima su pomoćni i koriste ih i simulacija i interfejs.
+
+### 3.1. Moduli i njihove odgovornosti
+
+Tabela 3 navodi odgovornost svakog modula.
+
+*Tabela 3. Moduli i njihove odgovornosti*
+
+| Modul | Odgovornost |
+| --- | --- |
+| `simulation/models.py` | strukture podataka (dataclass): posao, parametri, satni ulazi, raspored, bilans, pokazatelji, rezultat |
+| `simulation/data_loader.py` | učitavanje satnih podataka i poslova za period i sva pravila provere ulaza |
+| `simulation/scenarios.py` | tri scenarija i ponavljanje dnevnog skupa poslova za period od više dana |
+| `simulation/schedulers.py` | naivni i Greedy algoritam; vraćaju samo raspored |
+| `simulation/balance.py` | energetski bilans po satu za dati raspored |
+| `simulation/metrics.py` | pet pokazatelja i poređenje dva rasporeda |
+| `simulation/runner.py` | `run_simulation`: jedina ulazna tačka simulacije; i pokretanje iz komandne linije |
+| `simulation/conclusions.py`, `formatting.py` | tekst zaključka i analize; srpski format brojeva i datuma |
+| `app/state.py` | parametri, poslednji rezultat i status simulacije, zajednički za sve stranice |
+| `app/layout.py`, `app/pages/`, `app/components/` | zajednički raspored stranice, pet stranica i komponente koje se ponavljaju (KPI kartice, grafikoni, polja) |
+| `app/report_pdf.py` | PDF izveštaja |
+| `scripts/` | preuzimanje i priprema podataka; predlog dana za scenarije; poređenje Greedy-ja sa potpunom pretragom |
+
+### 3.2. Tok jedne simulacije
 
 1. Korisnik menja parametre na stranici, a `state.py` ih odmah upisuje u `SimulationParams`.
 2. Dugme „Pokreni simulaciju“ poziva `state.run()`. On kopira parametre i poziva `run_simulation` u pozadinskoj niti, da interfejs ne bi stao.
@@ -85,24 +107,30 @@ Pune strelice su pozivi, od pozivaoca ka pozvanom delu. Moduli u isprekidanim ok
 4. Za svaki raspored računa bilans i pokazatelje i vraća `SimulationResult`: parametre, ulazne podatke, oba rasporeda i upozorenja.
 5. `state.py` čuva rezultat, a stranice iz njega prikazuju KPI kartice, grafikone, zaključak i PDF.
 
-### 3.2. Model podataka i tehnologije
+### 3.3. Projektne odluke
 
-Strukture podataka su Python dataclass klase u `simulation/models.py`: `Job`, `SimulationParams`, `HourlyInputs`, `ScheduledJob`, `HourlyBalance`, `Metrics`, `ScheduleResult` i `SimulationResult`. Satni nizovi su liste iste dužine, a indeks je redni broj sata od početka perioda.
+1. **Simulacija ne zavisi od interfejsa.** Paket `simulation/` ne uvozi ništa iz `app/`. Zato se simulacija testira i pokreće iz komandne linije bez interfejsa, a interfejs može da se zameni bez izmene proračuna.
+2. **`run_simulation` je čista funkcija.** Radi nad kopijom parametara, ne koristi globalno stanje, a rezultat čuva kopiju parametara sa kojima je dobijen. Zato kasnija izmena polja u interfejsu ne menja već prikazani rezultat.
+3. **Algoritmi vraćaju samo raspored.** Bilans i pokazatelje za oba rasporeda računa isti kod (`balance.py`, `metrics.py`), pa razlika u rezultatu potiče samo od izbora termina.
+4. **Pravila provere su na jednom mestu.** Pravila su u `data_loader.py`, a koriste ih i `run_simulation`, i polja na Dashboard-u i Podešavanjima, i dijalog za posao. Zato se pravila ne dupliraju i svuda su ista, a dijalog u poruci menja samo nazive polja.
+5. **Greške su `ValueError` sa porukom na srpskom.** Interfejs prikazuje poruku bez prekida rada, a prethodni rezultat ostaje prikazan.
+6. **Simulacija radi u pozadinskoj niti.** `state.run()` je pokreće van petlje interfejsa, pa interfejs ostaje odzivan tokom računanja, a status „Simulacija u toku...“ sprečava dvostruko pokretanje.
 
-| Deo | Tehnologija |
-| --- | --- |
-| Jezik | Python 3.13 |
-| Korisnički interfejs | NiceGUI, sa Tailwind klasama i jednim CSS fajlom teme |
-| Grafikoni | ECharts (kroz NiceGUI) |
-| PDF izveštaj | fpdf2, font DejaVu Sans |
-| Preuzimanje i priprema podataka | requests, pandas |
-| Testovi | pytest |
+### 3.4. Model podataka i tehnologije
+
+Strukture podataka su Python dataclass klase u `simulation/models.py`: `Job`, `SimulationParams`, `HourlyInputs`, `ScheduledJob`, `HourlyBalance`, `Metrics`, `ScheduleResult` i `SimulationResult`. Satni nizovi su liste iste dužine, a indeks je redni broj sata od početka perioda. Strukture su ugnežđene: `SimulationResult` sadrži parametre (`SimulationParams`), satne ulaze (`HourlyInputs`), oba rasporeda (`ScheduleResult`) i upozorenja, a svaki `ScheduleResult` sadrži termine poslova (`ScheduledJob`), satni bilans (`HourlyBalance`) i pokazatelje (`Metrics`).
+
+Aplikacija je pisana u Python-u 3.13. Korisnički interfejs koristi NiceGUI, sa Tailwind klasama i jednim CSS fajlom teme, grafikoni ECharts (kroz NiceGUI), a PDF izveštaj fpdf2 sa fontom DejaVu Sans. Podaci se preuzimaju i pripremaju bibliotekama requests i pandas, a testovi koriste pytest.
+
+### 3.5. Testiranje
+
+Simulacija ima 161 automatski test (pytest), koji se pokreću bez korisničkog interfejsa. Pokrivaju učitavanje i proveru podataka i poslova, sa danima od 23 i 25 sati, oba algoritma, sa EDF redosledom i poštovanjem limita mreže u svakom satu posla, energetski bilans, pokazatelje, tekst zaključka i srpski format brojeva. Svi testovi prolaze (`python -m pytest`). Pored testova, skripta `scripts/greedy_vs_exact.py` poredi Greedy sa potpunom pretragom termina (poglavlje 6.2).
 
 ## 4. Model i energetski bilans po satu
 
-Za svaki sat t simulacija računa opterećenje, iskorišćenu solarnu energiju, snagu iz mreže, trošak i emisiju. Solarna energija se troši prva, a ostatak se uzima iz mreže. Isti proračun (`simulation/balance.py`) koriste oba algoritma, pa su rezultati uporedivi.
+Za svaki sat $t$ simulacija računa opterećenje, iskorišćenu solarnu energiju, snagu iz mreže, trošak i emisiju. Solarna energija se troši prva, a ostatak se uzima iz mreže. Isti proračun (`simulation/balance.py`) koriste oba algoritma, pa su rezultati uporedivi.
 
-Opterećenje je zbir osnovne potrošnje i snage poslova koji rade u satu t. Posao sa početkom s i trajanjem d radi u satima s, s + 1, …, s + d − 1, a neraspoređen posao ne troši energiju.
+Opterećenje je zbir osnovne potrošnje i snage poslova koji rade u satu $t$. Posao sa početkom $s$ i trajanjem $d$ radi u satima $s, s+1, \ldots, s+d-1$, a neraspoređen posao ne troši energiju.
 
 ```math
 L(t) = B(t) + \sum_{j:\; s_j \le t < s_j + d_j} P_j
@@ -116,9 +144,13 @@ S(t) = \min\big(PV(t),\, L(t)\big) \qquad G(t) = \max\big(0,\, L(t) - PV(t)\big)
 C(t) = G(t) \cdot c(t) \qquad E(t) = G(t) \cdot e(t)
 ```
 
-Oznake: B je osnovna potrošnja, P_j snaga posla j, PV solarna proizvodnja, S iskorišćena solarna energija, G snaga iz mreže, c cena u €/kWh, a e faktor emisije u g/kWh. Višak solarne energije, PV(t) − S(t), se gubi i ne smanjuje trošak. Sat je označen kao probijanje limita kada je G(t) veće od maksimalne snage iz mreže.
+Oznake: $B$ je osnovna potrošnja, $P_j$ snaga posla $j$, $s_j$ njegov početak, $d_j$ njegovo trajanje, $PV$ solarna proizvodnja, $S$ iskorišćena solarna energija, $G$ snaga iz mreže, $c$ cena u €/kWh, a $e$ faktor emisije u g/kWh. Višak solarne energije, $PV(t) - S(t)$, se gubi i ne smanjuje trošak. Sat je označen kao probijanje limita kada je $G(t)$ veće od maksimalne snage iz mreže.
 
 ### 4.1. Pokazatelji
+
+Tabela 4 prikazuje pet pokazatelja i način njihovog proračuna.
+
+*Tabela 4. Pokazatelji rasporeda*
 
 | Pokazatelj | Proračun | Bolje je |
 | --- | --- | --- |
@@ -132,69 +164,92 @@ Uz pet pokazatelja simulacija beleži i broj sati sa probijanjem limita i najve�
 
 ## 5. Algoritmi raspoređivanja
 
-Aplikacija ima dva algoritma: naivni, koji služi kao osnova za poređenje, i Greedy, koji bira najjeftiniji izvodljiv termin za svaki posao. Oba vraćaju samo raspored (početak i status svakog posla), a bilans i pokazatelje za oba računa isti kod iz poglavlja 4 (`simulation/schedulers.py`).
+Aplikacija ima dva algoritma: naivni, koji služi kao osnova za poređenje, i Greedy, koji bira najjeftiniji izvodljiv termin za svaki posao. Oba algoritma su u `simulation/schedulers.py` i vraćaju samo raspored (početak i status svakog posla), a bilans i pokazatelje za oba računa isti kod iz poglavlja 4 (`simulation/balance.py` i `simulation/metrics.py`).
 
-### 5.1. Naivni raspored
+### 5.1. Postavka problema
 
-Svaki posao počinje u svom najranijem vremenu pokretanja: s_j = dolazak_j. Limit mreže se ne proverava, pa se njegovo probijanje vidi u vršnoj snazi i u broju sati sa prekoračenjem. Naivni raspored uvek pokreće sve poslove.
+Ulaz su satni nizovi osnovne potrošnje $B$, solarne proizvodnje $PV$, cene $c$ i faktora emisije $e$ za $T$ sati perioda, limit snage iz mreže $G_{\max}$ i skup poslova. Svaki posao $j$ ima snagu $P_j$, trajanje $d_j$, dolazak $a_j$ i rok $r_j$. Raspored svakom poslu dodeljuje početak $s_j$ ili ga ostavlja neraspoređenim. Cilj je pokrenuti što više poslova, a za pokrenute najmanji ukupan trošak energije iz mreže:
 
-### 5.2. Greedy raspored
+```math
+\min \sum_{t=0}^{T-1} G(t)\, c(t) \quad \text{uz} \quad a_j \le s_j \le r_j - d_j \quad \text{i} \quad G(t) \le G_{\max},
+```
+
+gde je $G(t)$ snaga iz mreže iz poglavlja 4. Posao se ne prekida, a limit se ne odnosi na sate u kojima ga probija već sama osnovna potrošnja.
+
+Aplikacija koristi heuristiku, pohlepni (Greedy) algoritam, kako traži i projektni zadatak, a za poređenje i naivni raspored.
+
+### 5.2. Naivni raspored
+
+Svaki posao počinje u svom najranijem vremenu pokretanja: $s_j = \text{dolazak}_j$. Limit mreže se ne proverava, pa se njegovo probijanje vidi u vršnoj snazi i u broju sati sa prekoračenjem. Naivni raspored uvek pokreće sve poslove.
+
+### 5.3. Greedy raspored
 
 Greedy raspoređuje poslove jedan po jedan i svakom daje termin sa najmanjim dodatnim troškom, uz poslove koji su već raspoređeni.
 
 1. **Redosled (EDF, Earliest Deadline First).** Poslovi se sortiraju po roku, rastuće. Kod istog roka prvo ide posao sa većom energijom (snaga × trajanje), pa posao sa manjim ID-om, da bi rezultat bio deterministički.
-2. **Kandidati.** Za posao se razmatraju svi počeci s od dolaska do poslednjeg početka sa kojim se posao završava u roku: dolazak ≤ s ≤ rok − trajanje.
+2. **Kandidati.** Za posao se razmatraju svi počeci $s$ od dolaska do poslednjeg početka sa kojim se posao završava u roku: $\text{dolazak} \le s \le \text{rok} - \text{trajanje}$.
 3. **Izvodljivost.** Početak je izvodljiv ako ni u jednom satu posla snaga iz mreže, uz već raspoređene poslove i ovaj posao, ne prelazi maksimalnu snagu iz mreže.
 4. **Dodatni trošak.** Za svaki izvodljiv početak računa se koliko raste trošak energije iz mreže. Deo posla koji pokriva solarni višak ne košta ništa.
 5. **Izbor.** Bira se početak sa najmanjim dodatnim troškom, a kod jednakog troška raniji početak.
 6. **Ažuriranje.** Snaga posla se dodaje opterećenju u njegovim satima, pre obrade sledećeg posla.
 7. **Nezavršen posao.** Ako izvodljivog početka nema, posao ostaje neraspoređen i broji se u nezavršene poslove.
 
-Dodatni trošak početka s za posao j, gde je L opterećenje pre dodavanja posla:
+**Zašto ovakva pravila.**
+
+- **EDF redosled.** Posao sa ranim rokom ima najmanje mogućih termina. Kad bi se obrađivao kasnije, poslovi sa dužim rokom mogli bi već da zauzmu njegove jedine termine. Kod istog roka prvo idu poslovi sa većom energijom, jer teže nalaze termin ispod limita, a manji lakše stanu u preostali prostor.
+- **Dodatni trošak, a ne cena sata.** Isti sat ne košta isto svaki posao. Dok postoji solarni višak, posao ga troši besplatno, a kad ga potroše ranije raspoređeni poslovi, isti sat postaje skup. Zato se računa koliko raste trošak mreže uz trenutno opterećenje (formula ispod).
+- **Raniji početak kod jednakog troška.** Pravilo daje uvek isti rezultat za iste ulaze, a posao se završava ranije.
+- **Bez vraćanja odluka.** Izabrani termin se kasnije ne menja. Zato je algoritam brz i predvidiv, ali ne garantuje najbolji raspored (poglavlje 5.5).
+
+Dodatni trošak početka $s$ za posao $j$, gde je $L$ opterećenje pre dodavanja posla:
 
 ```math
 \Delta C_j(s) = \sum_{t=s}^{s+d_j-1} \Big[\max\big(0,\, L(t) + P_j - PV(t)\big) - \max\big(0,\, L(t) - PV(t)\big)\Big] \cdot c(t)
 ```
 
-Pseudokod:
+### 5.4. Primer: izbor termina za jedan posao
 
-```text
-L ← osnovna potrošnja po satu
-za svaki posao j po redosledu (rok ↑, energija ↓, id ↑):
-    najbolji ← nema
-    za s od dolazak_j do rok_j − trajanje_j:
-        ako za neki sat t u [s, s + trajanje_j): max(0, L(t) + P_j − PV(t)) > limit:
-            preskoči s
-        ΔC ← dodatni trošak početka s
-        ako je najbolji „nema“ ili ΔC < trošak najboljeg:
-            najbolji ← s
-    ako najbolji postoji:
-        početak_j ← najbolji;  L(t) ← L(t) + P_j za sate posla
-    inače:
-        posao j je neraspoređen
-```
+Primer pokazuje kako Greedy bira termin za posao AI-001 „Trening modela #1“ u scenariju sa visokim solarnim prinosom (13. 6. 2023.). Posao ima snagu 230 kW, trajanje 1 h, dolazak 3 i rok 12. Po EDF redosledu obrađuje se treći, posle poslova AI-005 (rok 7) i AI-020 (isti rok, ali veća energija). Zato opterećenje $L$ već sadrži i ta dva posla: 80 kW od 01:00 do 04:00 i 160 kW od 08:00 do 12:00. Tabela 5 prikazuje sve moguće početke.
 
-### 5.3. Složenost i osobine
+*Tabela 5. Dodatni trošak mogućih početaka posla AI-001 (13. 6. 2023.)*
 
-Za n poslova, prozor od najviše W mogućih početaka i trajanje od najviše D sati, Greedy radi O(n log n + n · W · D) koraka. Za jedan dan je W ≤ 24 i D ≤ 4, pa se 50 poslova rasporedi trenutno.
+| Početak $s$ | $L(s)$ (kW) | $PV(s)$ (kW) | Cena (€/kWh) | $\Delta C$ (€) |
+| --- | --- | --- | --- | --- |
+| 03:00 | 510 | 0 | 0,089 | 20,44 |
+| 04:00 | 440 | 0 | 0,090 | 20,67 |
+| 05:00 | 450 | 0 | 0,092 | 21,11 |
+| 06:00 | 460 | 48 | 0,099 | 22,85 |
+| 07:00 | 470 | 204 | 0,115 | 26,36 |
+| 08:00 | 640 | 498 | 0,121 | 27,80 |
+| 09:00 | 650 | 791 | 0,105 | 9,37 |
+| 10:00 | 660 | 996 | 0,085 | **0,00** |
+| 11:00 | 670 | 1.115 | 0,076 | 0,00 |
 
-- Greedy po konstrukciji nikada ne probija limit mreže: posao koji ne može da stane ostaje neraspoređen.
+Svi počeci su izvodljivi, jer nijedan ne podiže snagu iz mreže iznad 1.000 kW. Do 08:00 nema solarnog viška, pa posao celu energiju plaća po ceni sata. Najjeftiniji takav početak je 03:00 (20,44 €), a to je i početak koji bira naivni raspored. U 09:00 višak je 141 kW (791 − 650), pa se iz mreže uzima samo 89 kW. U 10:00 i 11:00 višak (336 i 445 kW) pokriva ceo posao i dodatni trošak je 0. Kod jednakog troška bira se raniji početak, pa Greedy pokreće posao u 10:00, i to bez troška, umesto za 20,44 € u 03:00.
+
+### 5.5. Složenost i osobine
+
+Za $n$ poslova, prozor od najviše $W$ mogućih početaka i trajanje od najviše $D$ sati, Greedy radi $O(n \log n + n \cdot W \cdot D)$ koraka. Za jedan dan je $W \le 24$ i $D \le 4$, pa Greedy rasporedi 50 poslova za oko 0,17 ms, a ceo `run_simulation`, sa učitavanjem podataka i oba algoritma, traje oko 19 ms (Python 3.13, prosek više pokretanja na računaru autora).
+
+- Greedy po konstrukciji nikada ne pokreće posao koji bi probio limit mreže: posao koji ne može da stane ostaje neraspoređen. Limit može biti probijen samo u satima u kojima ga probija već sama osnovna potrošnja (poglavlje 7).
 - Greedy optimizuje samo trošak energije. Emisija CO₂ i iskorišćenost solara se menjaju kao posledica izabranih termina.
-- Greedy je heuristika i ne garantuje najbolji mogući raspored. Posao obrađen ranije može da zauzme termin koji bi kasnijem poslu omogućio da stane u rok. Primer je scenario sa smanjenim solarnim prinosom (poglavlje 6), u kome 4 posla ostaju nepokrenuta.
+- Greedy je heuristika i ne garantuje najbolji mogući raspored. Posao obrađen ranije može da zauzme termin koji bi kasnijem poslu omogućio da stane u rok. Primer je scenario sa smanjenim solarnim prinosom (poglavlje 6), u kome 4 posla ostaju nepokrenuta, iako postoji raspored koji ispod limita pokreće svih 25. U scenariju sa više poslova Greedy pokreće 39 od 50 poslova, a potpuna pretraga pokazuje da ispod limita može da stane najviše 43. Obe provere radi skripta `scripts/greedy_vs_exact.py`.
 
 ## 6. Simulacioni scenariji i rezultati
 
 Greedy poštuje limit mreže od 1.000 kW u sva tri scenarija, a naivni raspored ga probija u svakom. Samo u danu sa visokim solarnim prinosom Greedy završava sve poslove, pa je tamo manji trošak stvarna ušteda za isti obavljeni posao.
 
-Sva tri scenarija koriste isti limit mreže (1.000 kW) i istu instalisanu solarnu snagu (1.500 kW). Datumi su radni dani u junu 2023, pa su uslovi uporedivi.
+Sva tri scenarija koriste isti limit mreže (1.000 kW) i istu instalisanu solarnu snagu (1.500 kW). Dani su izabrani prema dnevnoj solarnoj proizvodnji po 1 kWp u letu 2023. Sva tri su radni dani u dve uzastopne nedelje juna, pa su uslovi uporedivi:
 
-| Scenario | Datum | Poslovi | Dnevna PV energija po 1 kWp | Cena |
-| --- | --- | --- | --- | --- |
-| Dan sa visokim solarnim prinosom | 13. 6. 2023. | 25 (9.310 kWh) | 6,03 kWh | 0,070–0,132 €/kWh |
-| Dan sa smanjenim solarnim prinosom | 15. 6. 2023. | 25 (9.310 kWh) | 1,43 kWh | 0,091–0,156 €/kWh |
-| Povećan broj poslova i kratki rokovi | 9. 6. 2023. | 50 (18.260 kWh) | 5,20 kWh | 0,060–0,108 €/kWh |
+- **visok solarni prinos:** 13. 6. 2023., 6,03 kWh/kWp (najveća vrednost u letu je 6,04), 25 poslova (9.310 kWh);
+- **smanjen solarni prinos:** 15. 6. 2023., 1,43 kWh/kWp (najmanja vrednost u letu), 25 poslova (9.310 kWh);
+- **više poslova i kratki rokovi:** 9. 6. 2023., 5,20 kWh/kWp (tipičan dan), 50 poslova (18.260 kWh).
 
 ### 6.1. Rezultati (naivni → Greedy)
+
+Tabela 6 prikazuje pokazatelje oba rasporeda za sva tri scenarija.
+
+*Tabela 6. Rezultati po scenarijima (naivni → Greedy)*
 
 | Pokazatelj | Visok solarni prinos | Smanjen solarni prinos | Više poslova, kratki rokovi |
 | --- | --- | --- | --- |
@@ -207,85 +262,37 @@ Sva tri scenarija koriste isti limit mreže (1.000 kW) i istu instalisanu solarn
 
 ### 6.2. Tumačenje
 
-**Visok solarni prinos.** Greedy pomera poslove ka podnevu: 20 od 25 poslova počinje između 08:00 i 15:00, a kod naivnog rasporeda 9. Tada je solarna proizvodnja najveća (996–1.196 kW), a cena najniža (0,070–0,085 €/kWh). Greedy iskoristi svu solarnu energiju i uštedi 188,20 € za isti obavljeni posao.
+**Visok solarni prinos.** Greedy pomera poslove ka podnevu: 20 od 25 poslova počinje između 08:00 i 15:00, a kod naivnog rasporeda 9. Solarna proizvodnja je najveća od 10:00 do 14:00 (996–1.196 kW), a cena je tada najniža (0,070–0,085 €/kWh). Greedy iskoristi svu solarnu energiju i uštedi 188,20 € za isti obavljeni posao.
 
-**Smanjen solarni prinos.** Solarna proizvodnja je najviše 392 kW, a osnovna potrošnja 400–580 kW, pa oba rasporeda troše svu solarnu energiju. Greedy pomera poslove u jeftinije sate, ali je mreža od 11:00 do 24:00 skoro puna (892–980 kW). Zato 4 posla sa rokom 24, koje EDF obrađuje poslednje, ostaju bez termina (980 kWh). Bez ta 4 posla naivni raspored košta 1.935,39 €, a Greedy 1.970,46 €. Za isti obavljeni posao Greedy je ovde skuplji, što pokazuje da je heuristika.
+**Smanjen solarni prinos.** Solarna proizvodnja je najviše 392 kW, pa oba rasporeda troše svu solarnu energiju. Mreža je od 11:00 do 24:00 skoro puna (892–980 kW), pa za 4 posla sa rokom 24, koje EDF obrađuje poslednje, više nema termina ispod limita. To je posledica heuristike, a ne nedostatka kapaciteta: potpuna pretraga (`scripts/greedy_vs_exact.py`) nalazi raspored koji ispod limita pokreće svih 25 poslova. Bez ta 4 posla Greedy je skuplji od naivnog rasporeda (1.970,46 € prema 1.935,39 €), ali naivni raspored i tada probija limit.
 
-**Više poslova, kratki rokovi.** Slobodan prozor je 0–2 h, pa Greedy ima malo izbora. Naivni raspored uzima do 1.865 kW iz mreže, a Greedy ostaje na 983 kW, blizu limita. 11 poslova (6.030 kWh) ne staje ispod limita. Bez njih naivni raspored košta 1.441,74 €, a Greedy 1.407,95 €, pa je stvarna ušteda za isti posao oko 2,3 %.
-
-Aplikacija u Zaključku ne koristi reč „ušteda“ kada ima nezavršenih poslova. Umesto toga navodi broj nepokrenutih poslova i njihovu energiju i kaže da razlika nije ušteda za isti obavljeni posao.
+**Više poslova, kratki rokovi.** Slobodan prozor je 0–2 h, pa Greedy ima malo izbora. Vršna snaga pada sa 1.865 na 983 kW, ali 11 poslova (6.030 kWh) ostaje bez termina, a potpuna pretraga pokazuje da ispod limita može da stane najviše 43 od 50. Za isti obavljeni posao ušteda je oko 2,3 % (1.441,74 € prema 1.407,95 €).
 
 ## 7. Korisnički interfejs i promena parametara
 
-Korisnički interfejs je veb aplikacija u NiceGUI-ju sa pet stranica. Korisnik menja parametre na Dashboard-u ili Podešavanjima, pokreće simulaciju i odmah vidi novi rezultat, što je what-if analiza iz projektnog zadatka.
+Korisnički interfejs je veb aplikacija u NiceGUI-ju sa pet stranica: Dashboard, Podešavanja, Rezultati, Izveštaj i O aplikaciji. Korisnik menja parametre na Dashboard-u ili Podešavanjima, pokreće simulaciju i odmah vidi novi rezultat: KPI kartice sa promenom u odnosu na naivni raspored, grafikone (energetski bilans, cena, poređenje algoritama i Gantov dijagram), zaključak i PDF izveštaj. To je what-if analiza iz projektnog zadatka.
 
-| Stranica | Sadržaj |
-| --- | --- |
-| Dashboard | parametri (period, limit mreže, instalisana solarna snaga, scenario), dugme „Pokreni simulaciju“, pet KPI kartica sa promenom u odnosu na naivni raspored, grafikoni i Zaključak |
-| Podešavanja | isti parametri i lista AI poslova: dodavanje, izmena i brisanje posla, sa proverom svakog polja |
-| Rezultati | KPI kartice, četiri grafikona i tabela „Raspored poslova“ sa terminom svakog posla u oba rasporeda |
-| Izveštaj | sažetak, poređenje algoritama, detaljna analiza po pokazatelju, zaključak i izvoz u PDF |
-| O aplikaciji | cilj projekta, opis pristupa i korišćene tehnologije |
+Korisnik menja period simulacije (jedan ili više uzastopnih dana iz 2023., a dnevni skup poslova se ponavlja svakog dana), maksimalnu snagu iz mreže (> 0 kW), instalisanu solarnu snagu (≥ 0 kW), scenario i listu AI poslova. Za posao važi da su trajanje, dolazak i rok celi sati i da je dolazak + trajanje ≤ rok ≤ broj sati perioda. Profil solarne proizvodnje i cena, koje projektni zadatak (§3) takođe traži, menjaju se izborom perioda, jer svaki dan iz 2023. ima svoj realni profil i svoje satne cene. Ručni unos satnih vrednosti nije predviđen, ali se one mogu zameniti u fajlu `data/processed/simulation_data.csv` (poglavlje 8).
 
-### 7.1. Grafikoni
-
-- **Energetski bilans:** solarna proizvodnja, ukupno opterećenje data centra i snaga iz mreže po satu, za Greedy raspored.
-- **Cena električne energije** po satu.
-- **Poređenje algoritama:** trošak, emisija CO₂, iskorišćenost solara i vršna snaga za naivni i Greedy raspored.
-- **Gantov dijagram:** termin svakog posla u Greedy rasporedu, sa bojom po tipu posla; neraspoređeni poslovi su na kraju.
-
-### 7.2. Parametri koje korisnik menja
-
-| Parametar | Pravilo | Uticaj |
-| --- | --- | --- |
-| Period simulacije | jedan ili više dana u 2023. godini | menja profil solarne proizvodnje, cene i emisije; dnevni skup poslova se ponavlja svakog dana |
-| Maksimalna snaga iz mreže | broj > 0 kW | limit koji Greedy ne sme da probije |
-| Instalisana solarna snaga | broj ≥ 0 kW | skalira solarnu proizvodnju |
-| Scenario | jedan od tri | postavlja period i skup poslova |
-| AI poslovi | naziv, tip, snaga > 0, trajanje ≥ 1 h, dolazak + trajanje ≤ rok | ulaz za oba algoritma |
-
-Neispravan parametar se označava ispod polja, a simulacija tada javlja grešku na srpskom, bez prekida aplikacije. Ako je maksimalna snaga iz mreže podešena niže od snage koju osnovna potrošnja, umanjena za solarnu proizvodnju, mora da uzme iz mreže, aplikacija prikazuje upozorenje sa brojem takvih sati. U tim satima Greedy ne može da pokrene nijedan AI posao.
-
-Simulacija može da se pokrene i bez interfejsa, iz komandne linije: `python -m simulation.runner --scenario visok_solar`. Ispis sadrži tabelu pokazatelja, raspored poslova i zaključak.
+Neispravna vrednost se označava porukom ispod polja i ne upisuje se u parametre: dok je neko polje za snagu neispravno, dugme „Pokreni simulaciju“ je onemogućeno, a dijalog ne čuva posao koji ne prolazi proveru. Ista pravila proverava i `run_simulation`, pa neispravan ulaz, na primer od drugog programa (poglavlje 8), daje grešku sa porukom na srpskom, a ne pogrešan rezultat. Ako simulacija u aplikaciji ne uspe, poruka se prikazuje bez prekida rada, a prethodni rezultati ostaju. Ako je maksimalna snaga iz mreže podešena niže od snage koju osnovna potrošnja, umanjena za solarnu proizvodnju, mora da uzme iz mreže, aplikacija prikazuje upozorenje sa brojem takvih sati. U tim satima Greedy ne može da pokrene nijedan AI posao.
 
 ## 8. Mogućnosti integracije sa drugim aplikacijama
 
-Aplikacija se može povezati sa drugim sistemima preko funkcije `run_simulation` i CSV formata ulaznih podataka. Integracije opisane ovde **nisu implementirane** i aplikacija ih ne prikazuje. Ovo poglavlje objašnjava gde bi se sistem povezao i šta bi razmenjivao.
-
-### 8.1. Tačke povezivanja koje već postoje
-
-- **Python funkcija.** `simulation.runner.run_simulation(SimulationParams) → SimulationResult` ne zavisi od korisničkog interfejsa i ne menja globalno stanje. Drugi Python program može da je pozove direktno. Program pisan u drugom jeziku mogao bi da joj pristupi preko REST servisa, koji bi primao zahteve preko HTTP-a i pozivao ovu funkciju.
-- **Ulazni fajlovi.** Poslovi su CSV sa kolonama `id, naziv, tip, snaga_kw, trajanje_h, dolazak_h, rok_h`. Satni podaci su CSV sa kolonama `timestamp, pv_kw_per_kwp, price_eur_per_kwh, co2_g_per_kwh`. Drugi sistem može da ih pravi bez izmene koda simulacije, ako ih upiše na istu putanju (`data/jobs/`, `data/processed/simulation_data.csv`).
-- **Izlaz.** Rezultat sadrži početak i status svakog posla, satni bilans (opterećenje, solar, mreža, trošak, CO₂) i pokazatelje za oba rasporeda. Postoje i PDF izveštaj i tekstualni ispis iz komandne linije.
-- **Izvori podataka.** Skripte u `scripts/` već preuzimaju podatke preko PVGIS i ENTSO-E API-ja i od Embera.
-
-### 8.2. Moguće integracije
-
-| Sistem | Šta daje aplikaciji | Šta dobija od aplikacije |
-| --- | --- | --- |
-| Raspoređivač poslova u klasteru (Slurm, Kubernetes) | poslove iz reda čekanja: snaga, trajanje, dolazak, rok | vreme početka svakog posla; u Slurm-u, na primer, opcija `--begin` naredbe `sbatch`, a u Kubernetes-u odloženo pokretanje Job objekta |
-| Sistem za upravljanje mikromrežom (GMS) | trenutni limit priključka, stanje solarne elektrane | planirano opterećenje i snagu iz mreže po satu, za plan potrošnje |
-| Baterijsko skladište (BESS) | kapacitet i stanje napunjenosti | sate sa viškom solara i sate sa vršnom snagom, za plan punjenja i pražnjenja |
-| Prognoze cene i solarne proizvodnje | day-ahead cene i prognozu proizvodnje za sledeći dan | — (zamenjuju istorijske podatke iz 2023) |
-
-U stvarnom radu bi se raspored računao jednom dnevno, posle objave day-ahead cena za sledeći dan, i ponovo kada stigne novi posao. Greedy je dovoljno brz za to: dan sa 50 poslova računa trenutno.
+Integracije opisane ovde **nisu implementirane** i aplikacija ih ne prikazuje. Tačke povezivanja već postoje: funkciju `run_simulation` drugi Python program može pozvati direktno, a program u drugom jeziku preko REST servisa, a poslove i satne podatke drugi sistem može da upiše u CSV fajlove (`data/jobs/`, `data/processed/simulation_data.csv`) bez izmene koda simulacije. Aplikacija bi tako od raspoređivača poslova u klasteru (Slurm, Kubernetes) dobijala poslove iz reda čekanja i vraćala im vreme početka, sistemu za upravljanje mikromrežom i baterijskom skladištu davala planirano opterećenje i snagu iz mreže po satu, a umesto istorijskih podataka koristila bi day-ahead cene i prognozu solarne proizvodnje za sledeći dan. U stvarnom radu bi se raspored računao jednom dnevno, posle objave day-ahead cena za sledeći dan, i ponovo kada stigne novi posao. Greedy je dovoljno brz za to: dan sa 50 poslova rasporedi za manje od jedne milisekunde (poglavlje 5.5).
 
 ## 9. Zaključak
 
-**Rešenje.** Projekat rešava pitanje kako AI data centar sa sopstvenom solarnom elektranom i ograničenim priključkom na mrežu može da troši energiju pametnije, bez smanjenja obima posla. Ključna ideja je da deo potrošnje ne mora da se izvrši odmah: trening modela, batch obrada i evaluacija mogu da sačekaju nekoliko sati, sve dok se završe u roku. Aplikacija zato za svaki takav posao bira termin u kome ima više solarne energije i kada je struja jeftinija, a pri tome poštuje rok svakog posla i maksimalnu snagu iz mreže. Za to koristi Greedy algoritam, koji obrađuje poslove redom, od onog sa najranijim rokom, i svakom daje najjeftiniji termin koji ne probija limit. Taj raspored se poredi sa naivnim, u kome svaki posao počinje odmah po dolasku, na realnim satnim podacima za Srbiju o solarnoj proizvodnji, ceni električne energije i emisiji CO₂.
+**Rešenje.** Deo potrošnje AI data centra ne mora da se izvrši odmah: trening modela, batch obrada i evaluacija mogu da sačekaju, sve dok se završe u roku. Aplikacija za svaki takav posao Greedy algoritmom bira najjeftiniji termin koji poštuje rok i limit mreže i poredi ga sa naivnim rasporedom, na realnim satnim podacima za Srbiju.
 
-**Šta rezultati pokazuju.** Simulacije pokazuju da sam izbor termina, bez ulaganja u nove kapacitete, može da smanji trošak energije i emisiju CO₂, bolje iskoristi postojeću solarnu elektranu i rastereti priključak na mrežu. Efekat je najveći u danima sa mnogo sunca, kada se poslovi mogu pomeriti ka podnevu. Greedy po konstrukciji nikada ne probija limit mreže, dok naivni raspored to čini kada se više poslova poklopi u istim satima. Rezultati pokazuju i granice pohlepnog pristupa: kada je mreža skoro puna ili su rokovi kratki, deo poslova ostaje bez termina, a za isti obavljeni posao Greedy ponekad nije jeftiniji od naivnog rasporeda. Aplikacija to tada jasno navodi i takvu razliku ne prikazuje kao uštedu.
+**Rezultati.** Sam izbor termina, bez ulaganja u nove kapacitete, smanjuje trošak i emisiju CO₂, bolje koristi solarnu elektranu i rasterećuje priključak na mrežu, najviše u sunčanim danima. Greedy nikada ne probija limit mreže, za razliku od naivnog rasporeda. Kada je mreža skoro puna ili su rokovi kratki, deo poslova ostaje bez termina, iako bi drugačiji raspored pokrenuo više njih.
 
-**Primena.** Korisnik menja period, limit mreže, instalisanu solarnu snagu i listu poslova i odmah vidi novi raspored i pokazatelje. Aplikacija tako nije samo jedan proračun, nego alat za what-if analizu. Može da pokaže, na primer, kako veća solarna elektrana ili strožiji limit priključka utiču na trošak i na broj poslova koji mogu da se završe.
-
-**Ograničenja.** Model je namerno pojednostavljen. Vremenski korak je jedan sat, a realni podaci postoje samo za 2023. godinu. Višak solarne energije se gubi, jer sistem nema bateriju ni predaju energije u mrežu. Posao se izvršava u jednom neprekidnom bloku i ne može da se prekine. Faktor emisije opisuje proizvodnju električne energije u Srbiji, bez uvoza i izvoza. Osnovna potrošnja data centra i AI poslovi su simulirani, a ne izmereni, a za period od više dana isti dnevni skup poslova ponavlja se svakog dana. Na kraju, Greedy je heuristika i ne garantuje najbolji mogući raspored (poglavlje 5.3).
-
-**Moguća proširenja.** Baterijsko skladište bi čuvalo višak solarne energije za kasnije sate i dodatno smanjilo vršnu snagu iz mreže. Poslovi koji mogu da se prekinu i nastave kasnije bolje bi popunili sate sa viškom solara. Celobrojno linearno programiranje moglo bi da nađe optimalan raspored i pokaže koliko Greedy zaostaje za njim. Termin bi mogao da se bira i po emisiji CO₂ ili po kombinaciji troška i emisije, a ne samo po trošku. Uz prognoze cena i solarne proizvodnje i povezivanje sa raspoređivačem poslova u klasteru (poglavlje 8), aplikacija bi od simulacije postala alat za svakodnevno planiranje rada data centra.
+**Ograničenja i proširenja.** Korak je jedan sat, podaci su iz 2023., višak solarne energije se gubi, poslovi se ne prekidaju, a potrošnja i poslovi su simulirani. Prirodna proširenja su baterija, poslovi koji mogu da se prekinu, celobrojno linearno programiranje za optimalan raspored i izbor termina po emisiji CO₂.
 
 ## 10. Izvori
 
 1. European Commission, Joint Research Centre. *PVGIS – Photovoltaic Geographical Information System*, verzija 5.3, baza zračenja PVGIS-SARAH3. https://re.jrc.ec.europa.eu/pvg_tools/en/ (API: https://re.jrc.ec.europa.eu/api/v5_3/seriescalc). Preuzeto 30. 11. 2026. © PVGIS © European Communities.
 2. Ember. *European wholesale electricity price data* (satne day-ahead cene, podaci ENTSO-E), licenca CC-BY-4.0. https://ember-energy.org/data/european-wholesale-electricity-price-data/. Preuzeto 30. 11. 2026.
-3. Fraunhofer ISE. *Energy-Charts*. https://www.energy-charts.info/. Korišćeno za proveru cena.
+3. Fraunhofer ISE. *Energy-Charts*. https://www.energy-charts.info/. Korišćeno za proveru cena za 13. 6. 2023. Pristupljeno 30. 11. 2026.
 4. ENTSO-E. *Transparency Platform – Actual Generation per Production Type* [16.1.B&C], Srbija, 2023. https://transparency.entsoe.eu/. Preuzeto 30. 11. 2026. Uslovi korišćenja: https://eepublicdownloads.entsoe.eu/clean-documents/mc-documents/transparency-platform/ENTSOE_Transparency_Terms_Conditions.pdf.
 5. Schlömer S. i dr. (2014). *Annex III: Technology-specific cost and performance parameters*, tabela A.III.2. U: *Climate Change 2014: Mitigation of Climate Change*. Doprinos Radne grupe III Petom izveštaju o proceni IPCC-a (AR5). Cambridge University Press. https://www.ipcc.ch/site/assets/uploads/2018/02/ipcc_wg3_ar5_annex-iii.pdf.
+

@@ -24,3 +24,9 @@ tasks/ilustracije_promptovi.md
 .idea/
 Thumbs.db
 .DS_Store
+
+# Word i PDF verzija izveštaja: prave se iz .md (pandoc), ne čuvaju se u repozitorijumu.
+# reference.docx (stilovi za pandoc) se čuva.
+docs/izvestaj/*.docx
+docs/izvestaj/*.pdf
+!docs/izvestaj/reference.docx
