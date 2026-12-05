@@ -1,4 +1,4 @@
-"""Rezultati (ruta /rezultati, slika docs/UI_slike/rezultati_simulacije.jpeg, tasks/08_rezultati.md).
+"""Rezultati (ruta /rezultati, slika docs/zadatak/UI_slike/rezultati_simulacije.jpeg, tasks/08_rezultati.md).
 
 Stranica samo čita stanje (state.status, state.last_result) i slaže iste komponente kao Dashboard,
 bez reda parametara, dugmeta za pokretanje i Zaključka. Ispod grafikona je tabela „Raspored

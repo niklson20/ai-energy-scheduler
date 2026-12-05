@@ -1,6 +1,6 @@
 # Faza 06 — Dashboard
 
-**Referentna slika:** `docs/UI_slike/dashboard.png`
+**Referentna slika:** `docs/zadatak/UI_slike/dashboard.png`
 **Ruta:** `/`
 **Izvor zahteva:** slika, UI specifikacija §5.2, §7–13, §15, §18, `tasks/00_plan.md` §1.9 (boje, format, nazivi).
 

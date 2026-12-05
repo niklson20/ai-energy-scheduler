@@ -1,6 +1,6 @@
 # Faza 08 — Rezultati
 
-**Referentna slika:** `docs/UI_slike/rezultati_simulacije.jpeg`
+**Referentna slika:** `docs/zadatak/UI_slike/rezultati_simulacije.jpeg`
 **Ruta:** `/rezultati`
 **Izvor zahteva:** slika, projektni zadatak §2 („Očekivani rezultati“) i §3, `tasks/00_plan.md` §1.9.
 

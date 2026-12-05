@@ -2,12 +2,12 @@
 
 **Cilj:** zajednički okvir za svih pet stranica: tema, layout, bočna navigacija, zaglavlje, rutiranje, stanje aplikacije, formatiranje i komponente koje se ponavljaju na više slika.
 
-**Izvor zahteva:** `docs/UI_slike/` (sve slike), `docs/AI_Energy_Scheduler_UI_Specifikacija.md` §1–7, §17–20, `tasks/00_plan.md` §1.8–1.9.
+**Izvor zahteva:** `docs/zadatak/UI_slike/` (sve slike), `docs/zadatak/AI_Energy_Scheduler_UI_Specifikacija.md` §1–7, §17–20, `tasks/00_plan.md` §1.8–1.9.
 
 **Obavezno pre početka:**
 
 - pročitati celu UI specifikaciju, a posebno §1 (ograničenja) i §20 (pravila jednostavnosti);
-- pogledati svih pet slika u `docs/UI_slike/`;
+- pogledati svih pet slika u `docs/zadatak/UI_slike/`;
 - pročitati pravilo prioriteta i odluke o izgledu u `00_plan.md`.
 
 Ta pravila važe za sve UI faze (05–10).

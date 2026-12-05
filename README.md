@@ -2,11 +2,11 @@
 
 **Energetski svesno raspoređivanje AI poslova u mikromreži data centra.** Odložive AI poslove (treniranje modela, batch obrada, evaluacija) ne treba pokretati u satima kada je struja skupa ili kada nema dovoljno solarne energije. Aplikacija simulira data centar sa solarnom elektranom i ograničenim priključkom na mrežu i pohlepnim (Greedy) algoritmom bira termine poslova u okviru njihovih rokova. Rezultat poredi sa naivnim rasporedom, u kome svaki posao počinje odmah po dolasku, po trošku energije, emisiji CO₂, iskorišćenosti solarne energije, vršnoj snazi iz mreže i broju nezavršenih poslova.
 
-![Dashboard aplikacije](docs/screenshots/dashboard.png)
+![Dashboard aplikacije](docs/rezultati/screenshots/dashboard.png)
 
-Ostale stranice: [Podešavanja](docs/screenshots/podesavanja.png), [Rezultati](docs/screenshots/rezultati.png), [Izveštaj](docs/screenshots/izvestaj.png), [O aplikaciji](docs/screenshots/o_aplikaciji.png).
+Ostale stranice: [Podešavanja](docs/rezultati/screenshots/podesavanja.png), [Rezultati](docs/rezultati/screenshots/rezultati.png), [Izveštaj](docs/rezultati/screenshots/izvestaj.png), [O aplikaciji](docs/rezultati/screenshots/o_aplikaciji.png).
 
-Izveštaj o projektu (arhitektura, algoritam, scenariji, mogućnosti integracije): [docs/izvestaj.md](docs/izvestaj.md).
+Izveštaj o projektu (arhitektura, algoritam, scenariji, mogućnosti integracije): [docs/izvestaj/Energetski svesno raspoređivanje AI poslova u mikromreži data centra — izveštaj.md](<docs/izvestaj/Energetski svesno raspoređivanje AI poslova u mikromreži data centra — izveštaj.md>).
 
 ## Ključni rezultati
 
@@ -24,7 +24,7 @@ Tri scenarija iz projektnog zadatka, sa realnim satnim podacima za 2023. godinu,
 - U druga dva scenarija Greedy ne pokreće sve poslove, jer za njih nema termina u roku ispod limita mreže. Manji trošak i emisija tada **nisu ušteda za isti obavljeni posao**, jer naivni raspored plaća i te poslove. Aplikacija to navodi i u zaključku.
 - Naivni raspored probija limit mreže od 1.000 kW u sva tri scenarija, a Greedy ga poštuje.
 
-Tabele po scenarijima i tumačenje: [docs/rezultati_scenarija.md](docs/rezultati_scenarija.md).
+Tabele po scenarijima i tumačenje: [docs/rezultati/rezultati_scenarija.md](docs/rezultati/rezultati_scenarija.md).
 
 ## Tehnologije
 
@@ -92,7 +92,10 @@ ai-energy-scheduler/
 ├── data/                # realni satni podaci, osnovna potrošnja i skupovi poslova
 ├── scripts/             # preuzimanje i priprema podataka
 ├── tests/               # pytest testovi za simulation/
-├── docs/                # projektni zadatak, specifikacija, slike izgleda, rezultati, screenshot-ovi
+├── docs/
+│   ├── zadatak/         # projektni zadatak, izvori podataka, UI specifikacija, slike izgleda
+│   ├── izvestaj/        # izveštaj o projektu i dijagram arhitekture
+│   └── rezultati/       # rezultati scenarija i screenshot-ovi aplikacije
 └── tasks/               # plan i faze izrade
 ```
 
@@ -132,7 +135,7 @@ Ograničenja modela:
 - Posao se ne prekida, nego se izvršava u jednom neprekidnom bloku.
 - Faktor emisije CO₂ opisuje proizvodnju u Srbiji, bez uvoza i izvoza struje. Emisija se računa samo za energiju preuzetu iz mreže.
 - Osnovna potrošnja data centra i AI poslovi su simulirani, a ne izmereni. Za period od više dana dnevni skup poslova se ponavlja svakog dana.
-- Greedy je heuristika: poslove raspoređuje jedan po jedan i ne garantuje najbolji mogući raspored. U scenariju sa smanjenim solarnim prinosom ostavlja 4 posla nepokrenuta, a za isti obavljeni posao je skuplji od naivnog rasporeda ([docs/rezultati_scenarija.md](docs/rezultati_scenarija.md)).
+- Greedy je heuristika: poslove raspoređuje jedan po jedan i ne garantuje najbolji mogući raspored. U scenariju sa smanjenim solarnim prinosom ostavlja 4 posla nepokrenuta, a za isti obavljeni posao je skuplji od naivnog rasporeda ([docs/rezultati/rezultati_scenarija.md](docs/rezultati/rezultati_scenarija.md)).
 
 ## Način rada
 
@@ -140,4 +143,7 @@ Projekat je rađen prema planu, fazu po fazu:
 
 - [tasks/00_plan.md](tasks/00_plan.md): usvojene odluke (domenski model, algoritmi, scenariji, odluke o izgledu), arhitektura i spisak faza;
 - `tasks/01_podaci.md` … `tasks/11_testiranje_i_predaja.md`: zadaci i kriterijumi prihvatanja svake faze;
-- [docs/](docs/): izveštaj o projektu ([docs/izvestaj.md](docs/izvestaj.md)), projektni zadatak, izvori podataka, UI specifikacija i referentne slike izgleda svake stranice (`docs/UI_slike/`).
+- [docs/](docs/):
+  - [docs/zadatak/](docs/zadatak/): projektni zadatak, izvori podataka, UI specifikacija i referentne slike izgleda svake stranice (`docs/zadatak/UI_slike/`);
+  - [docs/izvestaj/](docs/izvestaj/): izveštaj o projektu ([.md](<docs/izvestaj/Energetski svesno raspoređivanje AI poslova u mikromreži data centra — izveštaj.md>) i .docx) i dijagram arhitekture;
+  - [docs/rezultati/](docs/rezultati/): rezultati scenarija i snimci ekrana aplikacije.

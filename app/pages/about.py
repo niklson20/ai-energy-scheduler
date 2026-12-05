@@ -1,4 +1,4 @@
-"""O aplikaciji (ruta /o-aplikaciji, slika docs/UI_slike/o_aplikaciji.jpeg, tasks/10_o_aplikaciji.md).
+"""O aplikaciji (ruta /o-aplikaciji, slika docs/zadatak/UI_slike/o_aplikaciji.jpeg, tasks/10_o_aplikaciji.md).
 
 Stranica je statična: ne čita stanje simulacije i ista je pre i posle simulacije. Kartice
 „Moguće integracije“ nema (00_plan.md §1.9), pa „Tehnologije“ zauzima ceo donji red.

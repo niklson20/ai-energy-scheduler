@@ -63,7 +63,7 @@ ENTSOE_API_TOKEN=<token>
 
 ### 1.2. SEEPEX — cena (primarni izvor, ne koristi se)
 
-Stranica https://seepex-spot.rs/day-ahead-market-data prikazuje samo poslednje aukcije, poslednju nedelju i mesec. Istorijski podaci se dobijaju preko platforme HUPX LABS (podaci od 2020), na koju SEEPEX upućuje. Besplatan pristup je ograničen („60 days of free access“), a dalji pristup je po cenovniku HUPX LABS. Alternativa iz `docs/izvori_podataka_za_projekat.md`, ENTSO-E, traži nalog i API token. Zato se koriste iste ENTSO-E cene preko Embera (1.3), uz odobrenje autora projekta (OP-5).
+Stranica https://seepex-spot.rs/day-ahead-market-data prikazuje samo poslednje aukcije, poslednju nedelju i mesec. Istorijski podaci se dobijaju preko platforme HUPX LABS (podaci od 2020), na koju SEEPEX upućuje. Besplatan pristup je ograničen („60 days of free access“), a dalji pristup je po cenovniku HUPX LABS. Alternativa iz `docs/zadatak/izvori_podataka_za_projekat.md`, ENTSO-E, traži nalog i API token. Zato se koriste iste ENTSO-E cene preko Embera (1.3), uz odobrenje autora projekta (OP-5).
 
 ### 1.3. Ember — cena
 
@@ -167,7 +167,7 @@ Svaki red je stvaran sat bez dopunjavanja i spajanja. Skripta proverava da nema 
 
 Osnovna potrošnja predstavlja neodloživo opterećenje data centra, odnosno sve što mora da radi odmah i ne može da se pomeri na kasniji termin: odgovaranje na upite korisnika AI modelima, hlađenje, mrežnu opremu, diskove i servere koji su stalno uključeni. Model je jedan zbirni broj po satu, bez podele na ove delove. Odloživi su samo AI poslovi iz §5 (trening, batch obrada, evaluacija).
 
-Oblik prati primer iz `docs/izvori_podataka_za_projekat.md` §4 (35 → 40 → 45 → 50 → 38 kW u 00, 06, 12, 18 i 23 h), pomnožen približno 11,5 puta do skale aplikacije (~400–600 kW):
+Oblik prati primer iz `docs/zadatak/izvori_podataka_za_projekat.md` §4 (35 → 40 → 45 → 50 → 38 kW u 00, 06, 12, 18 i 23 h), pomnožen približno 11,5 puta do skale aplikacije (~400–600 kW):
 
 - 00–18 h: raste za 10 kW po satu, od 400 do 580 kW;
 - 19–23 h: pada za 30 kW po satu, do 430 kW.

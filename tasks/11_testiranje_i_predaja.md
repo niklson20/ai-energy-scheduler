@@ -22,7 +22,7 @@ Za svaki scenario pokrenuti simulaciju iz UI-ja i zabeležiti pet pokazatelja za
 | Smanjena solarna proizvodnja | manji efekat solara, poslovi prate jeftinije sate |
 | Mnogo poslova, kratki rokovi | manje slobode, mogući neraspoređeni poslovi, vršna snaga blizu limita |
 
-Rezultate sačuvati u `docs/rezultati_scenarija.md` (tabele i kratko tumačenje) kao osnovu za izveštaj i odbranu. Ako je ponašanje drugačije od očekivanog, objasniti zašto, a ne menjati podatke.
+Rezultate sačuvati u `docs/rezultati/rezultati_scenarija.md` (tabele i kratko tumačenje) kao osnovu za izveštaj i odbranu. Ako je ponašanje drugačije od očekivanog, objasniti zašto, a ne menjati podatke.
 
 ### 11.3. What-if analiza (projektni zadatak §3)
 
@@ -41,22 +41,22 @@ Rezultate sačuvati u `docs/rezultati_scenarija.md` (tabele i kratko tumačenje)
 
 Postupak je iz `00_plan.md` §3 („Kako se proverava izgled“):
 
-- za svaku od pet stranica napraviti screenshot (prozor 1536 × 1024 px, scenario „Dan sa visokim solarnim prinosom“) i sačuvati ga u `docs/screenshots/<stranica>.png`;
+- za svaku od pet stranica napraviti screenshot (prozor 1536 × 1024 px, scenario „Dan sa visokim solarnim prinosom“) i sačuvati ga u `docs/rezultati/screenshots/<stranica>.png`;
 - proći kontrolnu listu iz faze te stranice (06–10);
-- svako odstupanje od slike u `docs/UI_slike/` ispraviti, ili ga potkrepiti odlukom iz `00_plan.md` §1.9;
+- svako odstupanje od slike u `docs/zadatak/UI_slike/` ispraviti, ili ga potkrepiti odlukom iz `00_plan.md` §1.9;
 - proveriti da su sve ilustracije iz `ilustracije_promptovi.md` postavljene i da se ispravno vide.
 
 ### 11.6. README i predaja
 
 `README.md` u korenu, na srpskom, sa naslovom `ai-energy-scheduler`. Repozitorijum je javni portfolio, pa README mora jasno predstaviti projekat nekome ko ga vidi prvi put:
 
-- kratak opis problema i rešenja (2–3 rečenice) i screenshot Dashboard-a iz `docs/screenshots/` na vrhu;
-- ključni rezultati tri scenarija (tabela iz `docs/rezultati_scenarija.md`);
+- kratak opis problema i rešenja (2–3 rečenice) i screenshot Dashboard-a iz `docs/rezultati/screenshots/` na vrhu;
+- ključni rezultati tri scenarija (tabela iz `docs/rezultati/rezultati_scenarija.md`);
 - tehnologije;
 - instalacija (`pip install -r requirements.txt`), pokretanje (`python main.py`) i pokretanje testova;
 - struktura projekta i kratak opis algoritma;
 - izvori podataka (link na `data/README.md`) i ograničenja modela;
-- način rada: plan i faze u `tasks/`, specifikacija u `docs/`.
+- način rada: plan i faze u `tasks/`, specifikacija u `docs/zadatak/`.
 
 Pre predaje proveriti da u repozitorijumu nema ličnih podataka, `.env` fajla ni podataka čija licenca ne dozvoljava objavljivanje.
 
@@ -67,6 +67,6 @@ Pre predaje proveriti da u repozitorijumu nema ličnih podataka, `.env` fajla ni
 - [ ] Sva tri scenarija rade i rezultati su dokumentovani.
 - [ ] What-if analiza menja rezultate u skladu sa očekivanjima.
 - [ ] Svi kriterijumi iz UI specifikacije §21 su ispunjeni.
-- [ ] Screenshot-ovi svih pet stranica odgovaraju slikama iz `docs/UI_slike/`, uz odstupanja samo iz `00_plan.md` §1.9.
+- [ ] Screenshot-ovi svih pet stranica odgovaraju slikama iz `docs/zadatak/UI_slike/`, uz odstupanja samo iz `00_plan.md` §1.9.
 - [ ] Svi testovi prolaze.
 - [ ] Projekat se pokreće na čistom okruženju prema README-u.

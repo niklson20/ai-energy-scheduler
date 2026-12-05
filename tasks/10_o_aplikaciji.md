@@ -1,6 +1,6 @@
 # Faza 10 — O aplikaciji
 
-**Referentna slika:** `docs/UI_slike/o_aplikaciji.jpeg`
+**Referentna slika:** `docs/zadatak/UI_slike/o_aplikaciji.jpeg`
 **Ruta:** `/o-aplikaciji`
 **Izvor zahteva:** slika (strogo, `tasks/00_plan.md` §1.9), projektni zadatak §1.
 

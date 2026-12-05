@@ -1,4 +1,4 @@
-"""Podešavanja (ruta /podesavanja, slika docs/UI_slike/podesavanja.jpeg, tasks/07_podesavanja.md).
+"""Podešavanja (ruta /podesavanja, slika docs/zadatak/UI_slike/podesavanja.jpeg, tasks/07_podesavanja.md).
 
 Stranica menja parametre i poslove isključivo funkcijama iz app/state.py i pokreće simulaciju
 dugmetom iz form_controls.py (isto kao na Dashboard-u). Kontrole parametara su iste kao na

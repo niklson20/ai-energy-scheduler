@@ -1,4 +1,4 @@
-"""Izveštaj (ruta /izvestaj, slika docs/UI_slike/izvestaj_simulacije.jpeg, tasks/09_izvestaj.md).
+"""Izveštaj (ruta /izvestaj, slika docs/zadatak/UI_slike/izvestaj_simulacije.jpeg, tasks/09_izvestaj.md).
 
 Stranica samo čita state.last_result i prikazuje ga u sekcijama 9.2–9.7. Naslovi, labele i
 redovi sekcija su u funkcijama ovog modula, a PDF (app/report_pdf.py) ih koristi istim redom,

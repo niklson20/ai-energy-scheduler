@@ -11,7 +11,7 @@
 
 Ovaj dokument je pregled plana. Svaka faza ima svoj fajl u `tasks/` sa zadacima i kriterijumima prihvatanja, tako da se može predati AI coding agentu kao zasebna celina.
 
-**Izvori zahteva** (svi u `docs/`):
+**Izvori zahteva** (svi u `docs/zadatak/`):
 
 - `projektni_zadatak_rasporedjivanje_AI_poslova.md` — šta sistem mora da radi.
 - `izvori_podataka_za_projekat.md` — odakle se uzimaju ulazni podaci.
@@ -29,7 +29,7 @@ Kada se izvori razlikuju, važi sledeći redosled:
 
 1. **Projektni zadatak:** šta sistem radi. Ništa što zadatak ne definiše se ne implementira, čak i ako postoji na slici.
 2. **Odluke u ovom planu** (§1).
-3. **Slike u `docs/UI_slike/`:** raspored, sekcije, tekstovi, ikone i elementi na stranici.
+3. **Slike u `docs/zadatak/UI_slike/`:** raspored, sekcije, tekstovi, ikone i elementi na stranici.
 4. **UI specifikacija:** boje, tipografija, dimenzije, stanja i ponašanje kontrola, kao i sve što slike ne pokazuju.
 
 Sve što nije definisano u dokumentima ili u odlukama ispod se **ne izmišlja**, već se upisuje u sekciju „Otvorena pitanja“ i dogovara.

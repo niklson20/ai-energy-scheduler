@@ -1,6 +1,6 @@
 # Faza 07 — Podešavanja
 
-**Referentna slika:** `docs/UI_slike/podesavanja.jpeg`
+**Referentna slika:** `docs/zadatak/UI_slike/podesavanja.jpeg`
 **Ruta:** `/podesavanja`
 **Izvor zahteva:** slika, projektni zadatak §3 (menjanje parametara i karakteristika AI poslova), `tasks/00_plan.md` §1.6, §1.7 i §1.9.
 

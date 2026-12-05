@@ -2,7 +2,7 @@
 
 **Cilj:** obezbediti realne satne ulazne podatke (PV, cena, CO₂) za isti vremenski period i definisati sopstveni model osnovne potrošnje i AI poslova.
 
-**Izvor zahteva:** `docs/izvori_podataka_za_projekat.md`, projektni zadatak §2 („Ulazni podaci“), `tasks/00_plan.md` §1.2.
+**Izvor zahteva:** `docs/zadatak/izvori_podataka_za_projekat.md`, projektni zadatak §2 („Ulazni podaci“), `tasks/00_plan.md` §1.2.
 
 **Pravilo faze:** pre preuzimanja proveriti šta svaki izvor zaista nudi (dostupnost za Srbiju i Novi Sad, period, rezolucija, uslovi korišćenja, da li je potrebna registracija). Nalaze upisati u `data/README.md`. Ako izvor nije dostupan, ne zamenjivati ga samostalno, već postaviti pitanje OP-5.
 

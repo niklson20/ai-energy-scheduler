@@ -1,4 +1,4 @@
-"""Dashboard (ruta /, slika docs/UI_slike/dashboard.png, tasks/06_dashboard.md).
+"""Dashboard (ruta /, slika docs/zadatak/UI_slike/dashboard.png, tasks/06_dashboard.md).
 
 Stranica samo slaže zajedničke komponente i poziva funkcije iz app/state.py: parametri se menjaju
 isključivo funkcijama stanja, a simulacija se pokreće sa state.run() (dugme iz form_controls.py,

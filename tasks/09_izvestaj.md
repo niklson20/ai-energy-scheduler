@@ -1,6 +1,6 @@
 # Faza 09 — Izveštaj i PDF izvoz
 
-**Referentna slika:** `docs/UI_slike/izvestaj_simulacije.jpeg`
+**Referentna slika:** `docs/zadatak/UI_slike/izvestaj_simulacije.jpeg`
 **Ruta:** `/izvestaj`
 **Izvor zahteva:** slika, projektni zadatak §2 („Očekivani rezultati“), `tasks/00_plan.md` §1.4 i §1.9.
 

@@ -1,6 +1,6 @@
 """Pravi dnevni profil osnovne potrošnje data centra (simulirano, OP-1).
 
-Oblik prati primer iz docs/izvori_podataka_za_projekat.md §4 (35 → 40 → 45 → 50 → 38 kW),
+Oblik prati primer iz docs/zadatak/izvori_podataka_za_projekat.md §4 (35 → 40 → 45 → 50 → 38 kW),
 pomnožen približno 11,5 puta do Dashboard skale (~400–600 kW):
 od 00 do 18 h raste za 10 kW po satu (400 → 580 kW), a od 19 do 23 h pada za 30 kW po satu (do 430 kW).
 
