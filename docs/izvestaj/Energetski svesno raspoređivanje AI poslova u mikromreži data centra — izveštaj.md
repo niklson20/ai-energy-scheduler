@@ -184,6 +184,8 @@ Svaki posao počinje u svom najranijem vremenu pokretanja: $s_j = \text{dolazak}
 
 ### 5.3. Greedy raspored
 
+Pohlepni (Greedy) algoritam rešava problem korak po korak: u svakom koraku donosi odluku koja u tom trenutku izgleda najbolja i kasnije je ne menja. Ne garantuje najbolje ukupno rešenje, ali je brz i jednostavan, pa se koristi kada bi provera svih mogućih rešenja trajala predugo.
+
 Greedy raspoređuje poslove jedan po jedan i svakom daje termin sa najmanjim dodatnim troškom, uz poslove koji su već raspoređeni.
 
 1. **Redosled (EDF, Earliest Deadline First).** Poslovi se sortiraju po roku, rastuće. Kod istog roka prvo ide posao sa većom energijom (snaga × trajanje), pa posao sa manjim ID-om, da bi rezultat bio deterministički.
@@ -264,7 +266,7 @@ Tabela 6 prikazuje pokazatelje oba rasporeda za sva tri scenarija.
 
 **Visok solarni prinos.** Greedy pomera poslove ka podnevu: 20 od 25 poslova počinje između 08:00 i 15:00, a kod naivnog rasporeda 9. Solarna proizvodnja je najveća od 10:00 do 14:00 (996–1.196 kW), a cena je tada najniža (0,070–0,085 €/kWh). Greedy iskoristi svu solarnu energiju i uštedi 188,20 € za isti obavljeni posao.
 
-**Smanjen solarni prinos.** Solarna proizvodnja je najviše 392 kW, pa oba rasporeda troše svu solarnu energiju. Mreža je od 11:00 do 24:00 skoro puna (892–980 kW), pa za 4 posla sa rokom 24, koje EDF obrađuje poslednje, više nema termina ispod limita. To je posledica heuristike, a ne nedostatka kapaciteta: potpuna pretraga (`scripts/greedy_vs_exact.py`) nalazi raspored koji ispod limita pokreće svih 25 poslova. Bez ta 4 posla Greedy je skuplji od naivnog rasporeda (1.970,46 € prema 1.935,39 €), ali naivni raspored i tada probija limit.
+**Smanjen solarni prinos.** Solarna proizvodnja je najviše 392 kW, pa oba rasporeda troše svu solarnu energiju. Mreža je od 11:00 do 24:00 skoro puna (892–980 kW), pa za 4 posla sa rokom 24, koje EDF obrađuje poslednje, više nema termina ispod limita. Mesta u mreži ima: potpuna pretraga (`scripts/greedy_vs_exact.py`) nalazi raspored koji ispod limita pokreće svih 25 poslova. Greedy ga ne nalazi jer svakom poslu odmah dodeli termin i tu odluku kasnije ne menja, pa raniji poslovi zauzmu sate koji su trebali ovim poslovima. Bez ta 4 posla Greedy je skuplji od naivnog rasporeda (1.970,46 € prema 1.935,39 €), ali naivni raspored i tada probija limit.
 
 **Više poslova, kratki rokovi.** Slobodan prozor je 0–2 h, pa Greedy ima malo izbora. Vršna snaga pada sa 1.865 na 983 kW, ali 11 poslova (6.030 kWh) ostaje bez termina, a potpuna pretraga pokazuje da ispod limita može da stane najviše 43 od 50. Za isti obavljeni posao ušteda je oko 2,3 % (1.441,74 € prema 1.407,95 €).
 
